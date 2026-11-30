@@ -59,6 +59,8 @@ class Cabinet extends Page
 
     public array $selectedFolderPath = [];
 
+    public array $selectedOfficePath = [];
+
     public string $search = '';
 
     public string $sourceFilter = 'all';
@@ -830,13 +832,17 @@ class Cabinet extends Page
 
     protected function pasteDocumentIntoCurrentNode(?string $requestedName = null): void
     {
-        if ($this->currentPath === ['Recycle Bin']) {
+        $activePath = $this->selectedOfficePath !== []
+            ? $this->selectedOfficePath
+            : $this->currentPath;
+
+        if ($activePath === ['Recycle Bin']) {
             \Filament\Notifications\Notification::make()->title('Open a folder before pasting')->warning()->send();
 
             return;
         }
 
-        $node = $this->nodeAtPath($this->currentPath);
+        $node = $this->nodeAtPath($activePath);
         // Documents can be pasted into a concrete folder or a leaf grouping;
         // a branch with children is only a navigation level.
         if ($node === [] || (($node['folder_id'] ?? null) === null && ($node['children'] ?? []) !== [] && ($node['documents'] ?? []) === [])) {
@@ -870,9 +876,9 @@ class Cabinet extends Page
         $folderId = $node['folder_id'] ?? null;
         $destination = $folderId
             ? ['folder_id' => $folderId, 'cabinet_type' => null, 'cabinet_office' => null]
-            : ['folder_id' => null, 'cabinet_type' => $this->currentPath[0], 'cabinet_office' => implode('/', array_slice($this->currentPath, 1)) ?: 'Documents'];
+            : ['folder_id' => null, 'cabinet_type' => $activePath[0], 'cabinet_office' => implode('/', array_slice($activePath, 1)) ?: 'Documents'];
 
-        if (! $this->destinationMatchesDocumentStatus($this->currentPath, $source)) {
+        if (! $this->destinationMatchesDocumentStatus($activePath, $source)) {
             \Filament\Notifications\Notification::make()->title('Archived documents stay in Archived')->warning()->send();
 
             return;
@@ -946,8 +952,11 @@ class Cabinet extends Page
             abort_unless(auth()->user()?->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')), 403);
             $name = trim($data['name']);
             validator(['name' => $name], ['name' => ['required', 'string', 'max:255', 'not_regex:/[\\\\\/]/']])->validate();
-            $entries = $this->currentPath !== []
-                ? collect($this->nodeAtPath($this->currentPath)['documents'] ?? [])
+            $activePath = $this->selectedOfficePath !== []
+                ? $this->selectedOfficePath
+                : $this->currentPath;
+            $entries = $activePath !== []
+                ? collect($this->nodeAtPath($activePath)['documents'] ?? [])
                 : collect($this->cabinet[$this->currentType][$this->currentOffice] ?? []);
             $conflict = $entries->contains(function ($entry) use ($name) {
                 $copyId = isset($entry['copy_key']) ? (int) substr($entry['copy_key'], 5) : null;
@@ -1040,8 +1049,12 @@ class Cabinet extends Page
 
     protected function currentDocumentDefaults(): array
     {
-        if ($this->currentPath !== []) {
-            $segments = $this->currentPath;
+        $activePath = $this->selectedOfficePath !== []
+            ? $this->selectedOfficePath
+            : $this->currentPath;
+
+        if ($activePath !== []) {
+            $segments = $activePath;
             $root = $segments[0] ?? null;
 
             if (in_array($root, ['Document Types', 'Archived'], true)) {
@@ -1326,6 +1339,7 @@ class Cabinet extends Page
 
         $this->selectedItem = $type;
         $this->selectedDocumentId = null;
+        $this->selectedOfficePath = [];
     }
 
     public function openNode(array $path): void
@@ -1343,6 +1357,7 @@ class Cabinet extends Page
         $this->selectedFolderType = null;
         $this->selectedFolderOffice = null;
         $this->selectedFolderPath = [];
+        $this->selectedOfficePath = [];
     }
 
     public function nodeAtPath(array $path): array
@@ -1392,6 +1407,27 @@ class Cabinet extends Page
         $this->selectedDocumentId = null;
         $this->selectedCopyId = null;
         $this->selectedItem = $node['name'];
+    }
+
+    public function showOfficeDocuments(array $path): void
+    {
+        $path = array_values(array_filter(array_map('strval', $path), static fn (string $segment): bool => $segment !== ''));
+        $isOfficeWithinCurrentType = count($this->currentPath) === 2
+            && ($this->currentPath[0] ?? null) === 'Document Types'
+            && count($path) === 3
+            && array_slice($path, 0, 2) === $this->currentPath;
+        $node = $this->nodeAtPath($path);
+
+        abort_unless($isOfficeWithinCurrentType && $node !== [], 404);
+
+        $this->selectedOfficePath = $path;
+        $this->selectedFolderPath = [];
+        $this->selectedFolderType = null;
+        $this->selectedFolderOffice = null;
+        $this->selectedDocumentId = null;
+        $this->selectedCopyId = null;
+        $this->selectedItem = $node['name'];
+        $this->sourceFilter = 'all';
     }
 
     public function folderBreadcrumbs(): array
@@ -1493,6 +1529,7 @@ class Cabinet extends Page
 
         $this->selectedItem = $office;
         $this->selectedDocumentId = null;
+        $this->selectedOfficePath = [];
     }
 
     public function goToRoot(): void
@@ -1508,6 +1545,7 @@ class Cabinet extends Page
         $this->selectedFolderType = null;
         $this->selectedFolderOffice = null;
         $this->selectedFolderPath = [];
+        $this->selectedOfficePath = [];
     }
 
     public function goToType(): void
@@ -1518,6 +1556,7 @@ class Cabinet extends Page
             $this->sourceFilter = 'all';
             $this->selectedItem = $this->currentPath[array_key_last($this->currentPath)] ?? null;
             $this->selectedDocumentId = null;
+            $this->selectedOfficePath = [];
 
             return;
         }
@@ -1527,6 +1566,7 @@ class Cabinet extends Page
 
         $this->selectedItem = $this->currentType;
         $this->selectedDocumentId = null;
+        $this->selectedOfficePath = [];
     }
 
     public function clearSearch(): void

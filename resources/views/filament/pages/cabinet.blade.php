@@ -49,6 +49,60 @@
         .cabinet-icon-action:disabled { opacity: .35; cursor: default; }
         .cabinet-toolbar-divider { width: 1px; height: 32px; background: #e5e7eb; margin: 0 4px; }
         .dark .cabinet-explorer-toolbar .cabinet-toolbar-control:hover { background: #374151; }
+        .cabinet-office-pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.625rem;
+        }
+        .cabinet-office-pill {
+            display: inline-flex;
+            min-height: 40px;
+            max-width: 100%;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            border-radius: 9999px;
+            padding: 0.625rem 1.125rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.25rem;
+            text-align: center;
+            border-color: #c7d2fe;
+            background-color: #eef2ff;
+            color: #4338ca;
+            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+        }
+        .cabinet-office-pill:hover { transform: translateY(-1px); }
+        .cabinet-office-pill:focus-visible {
+            outline: 2px solid #6366f1;
+            outline-offset: 2px;
+        }
+        .cabinet-office-pill-default {
+            border-color: #c7d2fe;
+            background-color: #eef2ff;
+            color: #4338ca;
+        }
+        .cabinet-office-pill-default:hover { background-color: #e0e7ff; }
+        .cabinet-office-pill-selected {
+            border-color: #6366f1;
+            background-color: #ffffff;
+            color: #4f46e5;
+            box-shadow: 0 0 0 2px rgb(99 102 241 / 22%), 0 4px 12px rgb(99 102 241 / 12%);
+        }
+        .cabinet-office-pill-selected:hover { background-color: #fafaff; }
+        .dark .cabinet-office-pill-default {
+            border-color: rgb(129 140 248 / 35%);
+            background-color: rgb(99 102 241 / 14%);
+            color: #c7d2fe;
+        }
+        .dark .cabinet-office-pill-default:hover { background-color: rgb(99 102 241 / 24%); }
+        .dark .cabinet-office-pill-selected {
+            border-color: #818cf8;
+            background-color: #111827;
+            color: #c7d2fe;
+            box-shadow: 0 0 0 2px rgb(129 140 248 / 25%);
+        }
         /* Pull the Cabinet workspace closer to its page title. */
         .fi-page-content:has(> .cabinet-page-content) {
             margin-top: -4rem;
@@ -245,11 +299,28 @@
 
         $isRoot = $currentPath === [];
         $currentNode = $this->nodeAtPath($currentPath);
+        $isDocumentTypeOfficePicker = count($currentPath) === 2
+            && ($currentPath[0] ?? null) === 'Document Types';
+        $selectedOfficeNode = [];
+
+        if (
+            $isDocumentTypeOfficePicker
+            && count($selectedOfficePath) === 3
+            && array_slice($selectedOfficePath, 0, 2) === $currentPath
+        ) {
+            $selectedOfficeNode = $this->nodeAtPath($selectedOfficePath);
+        }
+
+        $selectedOfficeName = $selectedOfficeNode['name'] ?? '';
+        $activeLocationSegments = $currentPath !== []
+            ? array_values(array_filter([...$currentPath, $selectedOfficeName]))
+            : array_values(array_filter([$currentType, $currentOffice]));
         $currentChildren = collect($currentNode['children'] ?? [])
             ->filter(fn (array $node): bool => $nodeMatchesSearch($node));
         $currentChildren = $sortNodes($currentChildren)->values();
 
         $rootNodes = collect($this->cabinetTree)
+            ->reject(fn (array $node, string $name): bool => $name === 'Office/Unit')
             ->filter(fn (array $node, string $name): bool => $this instanceof \App\Filament\Pages\RecycleBin || $name !== 'Recycle Bin')
             ->filter(fn (array $node): bool => $nodeMatchesSearch($node));
         $rootNodes = $sortBy === 'name' ? $rootNodes->values() : $sortNodes($rootNodes)->values();
@@ -262,7 +333,8 @@
             : [$currentNode];
         $filterOptions = collect($collectOffices($sourceNodes))->unique()->sort()->values();
 
-        $currentDocuments = collect($currentNode['documents'] ?? [])
+        $documentsNode = $selectedOfficeNode !== [] ? $selectedOfficeNode : $currentNode;
+        $currentDocuments = collect($documentsNode['documents'] ?? [])
             ->filter($documentMatchesSearch);
 
         $currentDocuments = match ($sortBy) {
@@ -391,7 +463,7 @@
                 <span class="cabinet-toolbar-divider" aria-hidden="true"></span>
 
 
-                @if($filterOptions->isNotEmpty())
+                @if(! $isDocumentTypeOfficePicker && $filterOptions->isNotEmpty())
                     <select wire:model.live="sourceFilter" aria-label="Filter by office or source" class="cabinet-source-filter cabinet-toolbar-control rounded-lg px-3 py-2.5 text-sm font-medium text-gray-800 dark:text-gray-100">
                         <option value="all">All sources</option>
                         @foreach ($filterOptions as $office)
@@ -399,6 +471,97 @@
                         @endforeach
                     </select>
                 @endif
+
+                <div
+                    x-data="{ open: false }"
+                    class="relative"
+                    @click.outside="open = false"
+                    @keydown.escape.window="open = false"
+                >
+                    <button
+                        type="button"
+                        @click="open = ! open"
+                        :aria-expanded="open.toString()"
+                        class="cabinet-toolbar-control inline-flex items-center gap-2 rounded-lg px-3 text-sm font-medium text-gray-800 dark:text-gray-100"
+                        aria-haspopup="menu"
+                        title="Layout and view options"
+                    >
+                        <x-heroicon-o-computer-desktop class="h-5 w-5" />
+                        <span>View</span>
+                        <x-heroicon-m-chevron-down class="h-4 w-4 text-gray-400 transition" x-bind:class="open ? 'rotate-180' : ''" />
+                    </button>
+
+                    <div
+                        x-show="open"
+                        x-cloak
+                        x-transition.origin.top.right
+                        class="absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white py-2 shadow-xl dark:border-gray-700 dark:bg-gray-900"
+                        role="menu"
+                        aria-label="Layout and view options"
+                    >
+                        <p class="px-4 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-gray-400">Layout</p>
+                        <button
+                            type="button"
+                            wire:click="setViewMode('tiles')"
+                            @click="open = false"
+                            @class([
+                                'flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-gray-100 dark:hover:bg-gray-800',
+                                'text-indigo-600 dark:text-indigo-300' => $viewMode === 'tiles',
+                                'text-gray-700 dark:text-gray-200' => $viewMode !== 'tiles',
+                            ])
+                            role="menuitemradio"
+                            aria-checked="{{ $viewMode === 'tiles' ? 'true' : 'false' }}"
+                        >
+                            <x-heroicon-o-squares-2x2 class="h-5 w-5 shrink-0" />
+                            <span class="flex-1">Tiles</span>
+                            @if($viewMode === 'tiles')
+                                <x-heroicon-m-check class="h-5 w-5" />
+                            @endif
+                        </button>
+                        <button
+                            type="button"
+                            wire:click="setViewMode('content')"
+                            @click="open = false"
+                            @class([
+                                'flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-gray-100 dark:hover:bg-gray-800',
+                                'text-indigo-600 dark:text-indigo-300' => $viewMode === 'content',
+                                'text-gray-700 dark:text-gray-200' => $viewMode !== 'content',
+                            ])
+                            role="menuitemradio"
+                            aria-checked="{{ $viewMode === 'content' ? 'true' : 'false' }}"
+                        >
+                            <x-heroicon-o-list-bullet class="h-5 w-5 shrink-0" />
+                            <span class="flex-1">List</span>
+                            @if($viewMode === 'content')
+                                <x-heroicon-m-check class="h-5 w-5" />
+                            @endif
+                        </button>
+
+                        <div class="my-2 border-t border-gray-200 dark:border-gray-700"></div>
+                        <p class="px-4 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-gray-400">Panes</p>
+                        <button type="button" wire:click="toggleDetailsPane" @click="open = false" class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800" role="menuitemcheckbox" aria-checked="{{ $detailsPane ? 'true' : 'false' }}">
+                            <x-heroicon-o-information-circle class="h-5 w-5 shrink-0" />
+                            <span class="flex-1">Details pane</span>
+                            @if($detailsPane)
+                                <x-heroicon-m-check class="h-5 w-5 text-indigo-600 dark:text-indigo-300" />
+                            @endif
+                        </button>
+                        <button type="button" wire:click="togglePreviewPane" @click="open = false" class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800" role="menuitemcheckbox" aria-checked="{{ $previewPane ? 'true' : 'false' }}">
+                            <x-heroicon-o-document-magnifying-glass class="h-5 w-5 shrink-0" />
+                            <span class="flex-1">Preview pane</span>
+                            @if($previewPane)
+                                <x-heroicon-m-check class="h-5 w-5 text-indigo-600 dark:text-indigo-300" />
+                            @endif
+                        </button>
+                        <button type="button" wire:click="toggleFileExtensions" @click="open = false" class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800" role="menuitemcheckbox" aria-checked="{{ $showFileExtensions ? 'true' : 'false' }}">
+                            <x-heroicon-o-document-text class="h-5 w-5 shrink-0" />
+                            <span class="flex-1">File name extensions</span>
+                            @if($showFileExtensions)
+                                <x-heroicon-m-check class="h-5 w-5 text-indigo-600 dark:text-indigo-300" />
+                            @endif
+                        </button>
+                    </div>
+                </div>
 
                 @if (!$this instanceof \App\Filament\Pages\RecycleBin)
                     <button type="button" wire:click="prepareAddFolder" class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600">
@@ -424,7 +587,27 @@
                     $visibleNodes = $isRoot ? $rootNodes : $currentChildren;
                 @endphp
                 @if($visibleNodes->isNotEmpty())
-                    @if($viewMode === 'tiles')
+                    @if($isDocumentTypeOfficePicker)
+                        <div
+                            x-data="{ selectedOffice: @js($selectedOfficeName) }"
+                            class="cabinet-office-pills"
+                            aria-label="Office and unit folders"
+                        >
+                            @foreach($visibleNodes as $node)
+                                <button
+                                    type="button"
+                                    @click="selectedOffice = @js($node['name']); $wire.showOfficeDocuments(@js($node['path']))"
+                                    :aria-pressed="selectedOffice === @js($node['name'])"
+                                    :class="selectedOffice === @js($node['name']) ? 'cabinet-office-pill-selected' : 'cabinet-office-pill-default'"
+                                    wire:key="cabinet-office-pill-{{ implode('-', $node['path']) }}"
+                                    class="cabinet-office-pill"
+                                    title="Show documents from {{ $node['name'] }}"
+                                >
+                                    <span class="break-words">{{ $node['name'] }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    @elseif($viewMode === 'tiles')
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                             @foreach($visibleNodes as $node)
                                 <button
@@ -463,10 +646,17 @@
                     @endif
                 @endif
 
-                <div class="{{ $isRoot ? 'hidden' : ($viewMode === 'tiles' ? 'mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900') }}">
-                    <div class="{{ $viewMode === 'tiles' ? 'hidden' : 'cabinet-list-heading grid grid-cols-[minmax(0,1fr)_120px_160px_60px] border-b border-gray-200 bg-gray-50 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400' }}"><div>Name</div><div>Size</div><div>Date modified</div><div></div></div>
+                <div class="{{ $isRoot || ($isDocumentTypeOfficePicker && $selectedOfficeNode === []) ? 'hidden' : ($viewMode === 'tiles' ? 'mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900') }}">
+                    @if($currentDocuments->isEmpty())
+                        <div class="{{ $viewMode === 'tiles' ? 'col-span-full rounded-xl border border-gray-200 bg-white' : '' }} px-6 py-10 text-center dark:border-gray-700 dark:bg-gray-900">
+                            <x-heroicon-o-document class="mx-auto h-9 w-9 text-gray-300 dark:text-gray-600" />
+                            <p class="mt-3 text-sm font-medium text-gray-700 dark:text-gray-200">No documents found</p>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">There are no matching documents for {{ $selectedOfficeName ?: ($currentNode['name'] ?? 'this folder') }}.</p>
+                        </div>
+                    @else
+                        <div class="{{ $viewMode === 'tiles' ? 'hidden' : 'cabinet-list-heading grid grid-cols-[minmax(0,1fr)_120px_160px_60px] border-b border-gray-200 bg-gray-50 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400' }}"><div>Name</div><div>Size</div><div>Date modified</div><div></div></div>
 
-                    @foreach($currentDocuments as $document)
+                        @foreach($currentDocuments as $document)
                         @php
                             $fileName = $document['name'];
                             $displayName = $showFileExtensions ? $fileName : pathinfo($fileName, PATHINFO_FILENAME);
@@ -509,7 +699,8 @@
                                 </button>
                             </div>
                         </a>
-                    @endforeach
+                        @endforeach
+                    @endif
                 </div>
 
 
@@ -598,7 +789,7 @@
                                         </p>
 
                                         <p class="mt-1 break-words text-sm font-medium text-gray-900 dark:text-white">
-                                            Cabinet / {{ $currentType }} / {{ $currentOffice }}
+                                            Cabinet / {{ implode(' / ', $activeLocationSegments) }}
                                         </p>
 
                                     </div>
@@ -627,7 +818,7 @@
                                     </p>
 
                                     <p class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
-                                        {{ $currentOffice ?: $currentType ?: 'Cabinet' }}
+                                        {{ $selectedOfficeName ?: $currentOffice ?: $currentType ?: 'Cabinet' }}
                                     </p>
 
                                 </div>

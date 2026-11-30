@@ -139,4 +139,46 @@ class CabinetTest extends TestCase
         $this->assertSame(4, DB::table('documents')->count());
         $this->assertSame(['MOA', 'Proposal', 'Others'], DocumentType::query()->orderedForChoices()->pluck('type_name')->all());
     }
+
+    public function test_office_documents_can_be_selected_inline_without_navigating(): void
+    {
+        $officePath = ['Document Types', 'MOA', 'CS'];
+        $page = new Cabinet;
+        $page->cabinetTree = [
+            'Document Types' => [
+                'name' => 'Document Types',
+                'path' => ['Document Types'],
+                'folder_id' => null,
+                'documents' => [],
+                'children' => [
+                    'MOA' => [
+                        'name' => 'MOA',
+                        'path' => ['Document Types', 'MOA'],
+                        'folder_id' => null,
+                        'documents' => [],
+                        'children' => [
+                            'CS' => [
+                                'name' => 'CS',
+                                'path' => $officePath,
+                                'folder_id' => null,
+                                'documents' => [['id' => 4, 'name' => 'MOA document']],
+                                'children' => [],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+        $page->currentPath = ['Document Types', 'MOA'];
+
+        $page->showOfficeDocuments($officePath);
+
+        $this->assertSame(['Document Types', 'MOA'], $page->currentPath);
+        $this->assertSame($officePath, $page->selectedOfficePath);
+        $page->selectItem('MOA document', 4);
+        $this->assertSame($officePath, $page->selectedOfficePath);
+
+        $defaults = new \ReflectionMethod($page, 'currentDocumentDefaults');
+        $this->assertSame(['MOA', 'CS'], $defaults->invoke($page));
+    }
 }
