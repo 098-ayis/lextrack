@@ -1,4 +1,6 @@
 *
 !private/
 !public/
+!ai-knowledge/
+!ai-knowledge/lextrack-guide.md
 !.gitignore

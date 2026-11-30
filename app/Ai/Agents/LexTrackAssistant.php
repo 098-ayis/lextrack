@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Services\LexTrackKnowledgeBaseService;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Promptable;
 
@@ -9,9 +10,11 @@ class LexTrackAssistant implements Agent
 {
     use Promptable;
 
+    private ?LexTrackKnowledgeBaseService $knowledgeBase = null;
+
     public function hasApprovedKnowledgeBase(): bool
     {
-        return $this->approvedKnowledgeBase() !== null;
+        return $this->knowledgeBase()->approvedContent() !== null;
     }
 
     public function instructions(): string
@@ -19,9 +22,16 @@ class LexTrackAssistant implements Agent
         $knowledge = $this->approvedKnowledgeBase();
 
         if ($knowledge === null) {
-            throw new \RuntimeException(
-                'LexTrack knowledge base is missing or has not been approved.'
-            );
+            return <<<'PROMPT'
+You are LexTrack Assistant for authenticated LexTrack clients.
+
+No approved LexTrack knowledge is currently available. Do not answer
+LexTrack-specific questions, infer private records, or request private
+document text. Tell the client that general answers are temporarily
+unavailable and direct them to the Client Portal or the Legal Affairs Office.
+
+Private documents, messages, and database records are never available to you.
+PROMPT;
         }
 
         return <<<PROMPT
@@ -118,20 +128,9 @@ PROMPT;
 
     private function approvedKnowledgeBase(): ?string
     {
-        $path = storage_path(
-            'app/ai-knowledge/lextrack-guide.md'
-        );
+        $knowledge = $this->knowledgeBase()->approvedContent();
 
-        if (! is_file($path)) {
-            return null;
-        }
-
-        $knowledge = file_get_contents($path);
-
-        if ($knowledge === false || preg_match(
-            '/^Status:\s*APPROVED\b/im',
-            $knowledge,
-        ) !== 1) {
+        if ($knowledge === null) {
             return null;
         }
 
@@ -141,5 +140,10 @@ PROMPT;
             'an assigned LAO number',
             $knowledge,
         ) ?? $knowledge;
+    }
+
+    private function knowledgeBase(): LexTrackKnowledgeBaseService
+    {
+        return $this->knowledgeBase ??= app(LexTrackKnowledgeBaseService::class);
     }
 }

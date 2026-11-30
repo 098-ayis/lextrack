@@ -7,6 +7,11 @@ class ActionTypeKnowledgeService
     /** @var list<string>|null */
     private ?array $approvedActionTypes = null;
 
+    public function __construct(
+        private readonly LexTrackKnowledgeBaseService $knowledgeBase,
+    ) {
+    }
+
     public function matchDefinitionQuestion(string $message): ?string
     {
         if (! $this->looksLikeDefinitionQuestion($message)) {
@@ -51,11 +56,9 @@ class ActionTypeKnowledgeService
             return $this->approvedActionTypes;
         }
 
-        $path = storage_path('app/ai-knowledge/lextrack-guide.md');
-        $knowledge = is_file($path) ? file_get_contents($path) : false;
+        $knowledge = $this->knowledgeBase->approvedContent();
 
-        if (! is_string($knowledge)
-            || preg_match('/^Status:\\s*APPROVED\\b/im', $knowledge) !== 1
+        if ($knowledge === null
             || preg_match('/^# 8\\. Document Action Types\\s*$([\\s\\S]*?)(?=^# 9\\.)/mi', $knowledge, $section) !== 1) {
             return $this->approvedActionTypes = [];
         }

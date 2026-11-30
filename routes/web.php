@@ -26,7 +26,12 @@ use RyanChandler\LaravelCloudflareTurnstile\Rules\Turnstile;
 use App\Http\Middleware\EnsureLegalStaff;
 
 
-Route::view('/ai-test', 'ai-test');
+// The legacy Ollama test page is intentionally local-only. It is unrelated
+// to the production Laravel AI/OpenAI chatbot and must not be public on
+// Render.
+if (app()->environment('local')) {
+    Route::view('/ai-test', 'ai-test');
+}
 
 Route::post('/chatbot/message', [
     ChatbotController::class,

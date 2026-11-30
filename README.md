@@ -83,6 +83,13 @@ For a temporary Render deployment:
    the Aiven connection values and CA file, or use a paid Render pre-deploy or
    one-off job. Render Free web services do not provide a dashboard shell. Do
    not run `migrate:fresh` against Aiven.
+6. Add the approved knowledge base as a Render Secret File at
+   `/etc/secrets/lextrack-guide.md`. The application reads that file without
+   copying or modifying it. Alternatively, set
+   `LEXTRACK_KNOWLEDGE_BASE_PATH` to another absolute, read-only path. If the
+   variable is omitted, local development uses
+   `storage/app/ai-knowledge/lextrack-guide.md`, with the Render Secret File
+   path as a runtime fallback when the local file is absent.
 
 The production environment should include these non-secret settings:
 
@@ -104,6 +111,8 @@ QUEUE_CONNECTION=sync
 LOG_CHANNEL=stack
 LOG_STACK=stderr
 LOG_LEVEL=info
+OPENAI_STORE=false
+LEXTRACK_KNOWLEDGE_BASE_PATH=/etc/secrets/lextrack-guide.md
 AWS_DEFAULT_REGION=<b2-region>
 AWS_ENDPOINT=https://s3.<b2-region>.backblazeb2.com
 AWS_USE_PATH_STYLE_ENDPOINT=true
