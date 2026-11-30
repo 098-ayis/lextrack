@@ -12,6 +12,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use App\Models\Document;
 use App\Models\DocumentVersion;
 use App\Models\DocumentTransmittal;
@@ -62,6 +63,13 @@ class Upload extends Page implements HasForms
                     ->rows(2)
                     ->maxLength(200)
                     ->live()
+                    ->afterStateUpdated(function (Set $set, ?string $state): void {
+                        $normalizedState = filled($state) ? Str::ucfirst($state) : $state;
+
+                        if ($normalizedState !== $state) {
+                            $set('description', $normalizedState);
+                        }
+                    })
                     ->helperText(fn (?string $state): HtmlString => new HtmlString(
                         '<span class="client-document-subject-counter" style="display: block; width: 100%; margin-left: auto; text-align: right; font-size: 0.75rem; line-height: 1rem;">' .
                         mb_strlen($state ?? '') .
@@ -121,9 +129,6 @@ class Upload extends Page implements HasForms
                     
                 FileUpload::make('transmittal')
                     ->label('Transmittal/Endorsement')
-                    // Store the file once in submit(), after it has been
-                    // verified and hashed. This keeps the temporary upload
-                    // available to the custom validation below.
                     ->storeFiles(false)
                     ->extraFieldWrapperAttributes(['data-upload-field' => 'transmittal'])
                     ->panelLayout('compact')
@@ -183,6 +188,7 @@ class Upload extends Page implements HasForms
     public function submit(): void
     {
         $data = $this->form->getState();
+        $data['description'] = Str::ucfirst(trim((string) ($data['description'] ?? '')));
         $userId = auth()->id();
 
         $key = 'document-submit:' . $userId;

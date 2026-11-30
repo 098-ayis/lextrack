@@ -123,32 +123,18 @@
 
                                 {{-- STATUS --}}
                                 <td class="px-6 py-5 text-center">
-
                                     @php
                                         $statusClasses = match ($document->status) {
                                             'pending' =>
                                                 'border-[#d97706] bg-amber-100 text-[#d97706] dark:border-[#fbbf24] dark:bg-amber-950 dark:text-[#fbbf24]',
 
-                                            'in_progress' =>
-                                                'border-blue-400 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
-
-                                            'completed' =>
-                                                'border-green-500 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
-
-                                            'rejected' =>
-                                                'border-red-400 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
-
-                                            'outgoing' =>
-                                                'border-purple-400 bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300',
-
-                                            'returned' =>
-                                                'border-orange-400 bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
-
-                                            'archived' =>
-                                                'border-gray-400 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-
-                                            default =>
-                                                'border-gray-300 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+                                            'in_progress' => 'border-blue-400 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+                                            'completed' => 'border-green-500 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
+                                            'rejected' => 'border-red-400 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
+                                            'outgoing' => 'border-purple-400 bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300',
+                                            'returned' => 'border-orange-400 bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
+                                            'archived' => 'border-gray-400 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+                                            default => 'border-gray-300 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
                                         };
 
                                         $statusLabel = match ($document->status) {
@@ -165,8 +151,7 @@
                                         };
                                     @endphp
 
-                                    <span
-                                        class="inline-flex min-w-[120px] items-center justify-center
+                                    <span class="inline-flex min-w-[120px] items-center justify-center
                                             rounded-full border px-5 py-1
                                             text-sm font-bold {{ $statusClasses }}"
                                     >

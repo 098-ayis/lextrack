@@ -16,9 +16,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class GoogleAuthController extends Controller
 {
-    /**
-     * Redirect user to Google login.
-     */
+    // Redirect user to Google login.
     public function redirect()
     {
         return Socialite::driver('google')
@@ -34,9 +32,8 @@ class GoogleAuthController extends Controller
             ->redirect();
     }
 
-    /**
-     * Check if email belongs to Bicol University.
-     */
+    //Check if email belongs to Bicol University.
+
     private function isValidEmailDomain(string $email): bool
     {
         $email = strtolower(trim($email));
@@ -66,28 +63,18 @@ class GoogleAuthController extends Controller
         $user->assignRole($role);
     }
 
-    /**
-     * Handle Google callback.
-     */
+    //Handle Google callback.
     public function callback()
     {
         try {
-            /*
-            |--------------------------------------------------------------------------
-            | Get Google User
-            |--------------------------------------------------------------------------
-            */
+            //Get Google User
             $googleUser = Socialite::driver('google')->user();
 
             $email = strtolower(
                 trim($googleUser->getEmail() ?? '')
             );
 
-            /*
-            |--------------------------------------------------------------------------
-            | Validate Email
-            |--------------------------------------------------------------------------
-            */
+            //Validate Email
             if (empty($email)) {
                 abort(
                     403,
@@ -102,19 +89,12 @@ class GoogleAuthController extends Controller
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Google Profile Picture
-            |--------------------------------------------------------------------------
-            */
+            //Google Profile Picture
+
             $profilePhotoUrl = $googleUser->getAvatar()
                 ?? ($googleUser->user['picture'] ?? null);
 
-            /*
-            |--------------------------------------------------------------------------
-            | Find Existing User
-            |--------------------------------------------------------------------------
-            */
+            //Find Existing User
             $user = User::withTrashed()
                 ->where(function ($query) use ($googleUser, $email): void {
                     $query
@@ -130,11 +110,7 @@ class GoogleAuthController extends Controller
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Create New User
-            |--------------------------------------------------------------------------
-            */
+            //Create New User
             if (! $user) {
                 $user = User::create([
                     'name' => $googleUser->getName(),
@@ -151,11 +127,8 @@ class GoogleAuthController extends Controller
                 $this->assignDefaultClientRole($user);
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Update Existing User
-            |--------------------------------------------------------------------------
-            */
+            //Update Existing User
+
             else {
                 $userUpdateData = [
                     'name' => $googleUser->getName(),
@@ -171,20 +144,14 @@ class GoogleAuthController extends Controller
 
                 $user->update($userUpdateData);
 
-                /*
-                 * If user somehow has no role,
-                 * assign the default Client role.
-                 */
+                // If user somehow has no role, assign the default Client role.
+
                 if ($user->getRoleNames()->isEmpty()) {
                     $this->assignDefaultClientRole($user);
                 }
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Check Account Status
-            |--------------------------------------------------------------------------
-            */
+            //Check Account Status
             if ($user->status !== 'Active') {
                 abort(
                     403,
@@ -192,20 +159,13 @@ class GoogleAuthController extends Controller
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Update Last Login
-            |--------------------------------------------------------------------------
-            */
+            //Update Last Login
+
             $user->update([
                 'last_login' => now(),
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | Login User
-            |--------------------------------------------------------------------------
-            */
+            //Login User
             Auth::login($user);
 
             app(AuditLogService::class)->record(
@@ -221,11 +181,8 @@ class GoogleAuthController extends Controller
             // login. The authenticated session starts active now.
             request()->session()->put('last_activity_at', time());
 
-            /*
-            |--------------------------------------------------------------------------
-            | Redirect Based on Role
-            |--------------------------------------------------------------------------
-            */
+            //Redirect Based on Role
+
             if ($user->hasAnyRole([
                 'Super Admin',
                 'Admin',
@@ -248,11 +205,8 @@ class GoogleAuthController extends Controller
 
         } catch (\Throwable $e) {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Log Unexpected Google OAuth Errors
-            |--------------------------------------------------------------------------
-            */
+            //Log Unexpected Google OAuth Errors
+
             Log::error('Google OAuth Error', [
                 'message' => $e->getMessage(),
             ]);

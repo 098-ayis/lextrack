@@ -121,8 +121,19 @@ ENV APP_DEBUG=false
 
 RUN php artisan package:discover --ansi
 
-RUN sed -ri 's!/var/www/html!/var/www/html/public!g' \
-    /etc/apache2/sites-available/000-default.conf \
+RUN printf '%s\n' \
+        'ServerName localhost' \
+    > /etc/apache2/conf-available/lextrack-servername.conf \
+    && a2enconf lextrack-servername \
+    && printf '%s\n' \
+        '<VirtualHost *:80>' \
+        '    DocumentRoot /var/www/html/public' \
+        '    <Directory /var/www/html/public>' \
+        '        AllowOverride All' \
+        '        Require all granted' \
+        '    </Directory>' \
+        '</VirtualHost>' \
+    > /etc/apache2/sites-available/000-default.conf \
     && mkdir -p storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/views \
@@ -138,4 +149,4 @@ RUN sed -ri 's!/var/www/html!/var/www/html/public!g' \
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "if [ \"${LEXTRACK_DB_DIAGNOSTICS:-false}\" = \"true\" ]; then su -s /bin/sh www-data -c 'php /var/www/html/docker/render-db-diagnostic.php' || true; fi; sed -i \"s/Listen 80/Listen ${PORT:-10000}/\" /etc/apache2/ports.conf && sed -i \"s/<VirtualHost \\*:80>/<VirtualHost *:${PORT:-10000}>/\" /etc/apache2/sites-available/000-default.conf && exec apache2-foreground"]
+CMD ["sh", "-c", "if [ \"${LEXTRACK_DB_DIAGNOSTICS:-false}\" = \"true\" ]; then su -s /bin/sh www-data -c 'php /var/www/html/docker/render-db-diagnostic.php' || true; fi; sed -i \"s/^Listen .*/Listen ${PORT:-10000}/\" /etc/apache2/ports.conf && sed -i \"s/<VirtualHost \\*:[0-9][0-9]*>/<VirtualHost *:${PORT:-10000}>/\" /etc/apache2/sites-available/000-default.conf && exec apache2-foreground"]

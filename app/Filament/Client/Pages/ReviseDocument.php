@@ -205,7 +205,6 @@ class ReviseDocument extends Page implements HasForms
 
                 return;
             }
-
             abort_unless(
                 $this->hasOpenRevisionRequest($document),
                 403,
