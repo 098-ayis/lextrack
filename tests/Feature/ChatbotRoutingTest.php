@@ -3611,6 +3611,39 @@ class ChatbotRoutingTest extends TestCase
             ]);
     }
 
+    public function test_claiming_a_requested_document_uses_request_lookup_not_submitted_documents(): void
+    {
+        $this->actingAsClient(17);
+        $this->insertDocumentRequest(17, 'ready_for_pickup', [
+            'purpose' => 'Certificate Request',
+            'purpose_details' => 'Requested certificate',
+            'copy_type' => 'original',
+            'pickup_at' => '2026-09-25 14:30:00',
+        ]);
+        $this->insertDocument(17, 'pending', now(), [
+            'document_name' => 'Submitted Document That Must Not Be Listed',
+        ]);
+
+        $assistant = Mockery::mock(LexTrackAssistant::class);
+        $assistant->shouldNotReceive('prompt');
+        $assistant->shouldNotReceive('hasApprovedKnowledgeBase');
+        $this->app->instance(LexTrackAssistant::class, $assistant);
+
+        $router = app(ChatbotIntentRouter::class);
+        $this->assertSame(
+            'latest_request',
+            $router->classify('Can I claim the requested document?')['intent'],
+        );
+
+        $this->postJson('/chatbot/message', [
+            'message' => 'Can I claim the requested document?',
+        ])
+            ->assertOk()
+            ->assertSee('Ready for Pickup')
+            ->assertSee('Pickup is scheduled for September 25, 2026 2:30 PM')
+            ->assertDontSee('Submitted Document That Must Not Be Listed');
+    }
+
     public function test_original_copy_pickup_location_is_answered_locally_in_the_clients_language(): void
     {
         $this->actingAsClient(17);

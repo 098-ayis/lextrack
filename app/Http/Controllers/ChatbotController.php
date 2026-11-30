@@ -43,6 +43,7 @@ class ChatbotController extends Controller
 
     private const DOCUMENT_CONTEXT_TTL_MINUTES = 10;
 
+    //variables from other files
     public function reply(
         Request $request,
         ClientDocumentLookupService $documents,
@@ -110,7 +111,7 @@ class ChatbotController extends Controller
                 'message' => $reply,
                 'reply' => $reply,
             ], 422);
-        }
+        } 
 
         $conversationId = $this->conversationId($request, $validated['conversation_id'] ?? null);
         $pendingAction = $this->activePendingAction($request, $user, $conversationId);

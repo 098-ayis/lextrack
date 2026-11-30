@@ -55,15 +55,15 @@ function goTo(path) {
 
 .hero-container {
   width: 100%;
-  max-width: 1280px !important; 
+  max-width: none !important;
   margin: 0 auto !important;
-  padding: 0 40px !important;
+  padding: 0 96px !important;
   position: relative;
   z-index: 2;
 }
 
 .hero-text {
-  max-width: 720px;
+  max-width: 820px;
   margin-left: 0 !important; 
   transform: none !important; 
   position: relative;
@@ -72,10 +72,10 @@ function goTo(path) {
 }
 
 .hero-text h1 {
-  font-size: 52px;
+  font-size: clamp(60px, 4.25vw, 72px);
   font-weight: 800;
-  line-height: 1.15;
-  margin-bottom: 30px; 
+  line-height: 1.12;
+  margin-bottom: 42px;
   letter-spacing: 0.02em;
 }
 
@@ -88,34 +88,35 @@ function goTo(path) {
 .text-purple { color: #6b77ff; }
 
 .lead {
-  max-width: 620px;
-  font-size: 19px;
+  max-width: 760px;
+  font-size: 24px;
   color: #f1f5f9;
-  margin-bottom: 16px; 
-  line-height: 1.6;
+  margin-bottom: 8px;
+  line-height: 1.55;
 }
 
 .hours {
-  font-size: 15px;
+  font-size: 18px;
   color: #cbd5e1;
-  margin-bottom: 48px; 
+  margin-bottom: 0;
 }
 
 .hero-ctas {
   display: flex;
   gap: 20px; 
   flex-wrap: wrap;
-  margin-top: 40px !important;
+  margin-top: 48px !important;
 }
 
 .btn {
-  padding-top: 16px !important;
-  padding-bottom: 16px !important;
-  padding-left: 40px !important; 
-  padding-right: 40px !important; 
+  min-width: 300px;
+  padding-top: 17px !important;
+  padding-bottom: 17px !important;
+  padding-left: 44px !important;
+  padding-right: 44px !important;
   
   border-radius: 8px;
-  font-size: 15px !important;
+  font-size: 18px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -170,17 +171,17 @@ function goTo(path) {
   }
 
   .hero-container {
-    max-width: 1280px !important;
-    padding: 0 32px !important;
+    max-width: none !important;
+    padding: 0 96px !important;
     margin-top: 24px !important;
   }
 
   .hero-text {
-    max-width: 56%;
+    max-width: 60%;
   }
 
   .lead {
-    max-width: 540px;
+    max-width: 760px;
   }
 
   .hero-image-circle {
@@ -216,44 +217,59 @@ function goTo(path) {
     margin-right: auto !important;
     padding: 0 32px !important;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     position: static;
   }
 
   .hero-text {
     position: absolute;
     top: 50%;
-    left: 50%;
-    width: calc(100% - 64px);
+    left: 96px;
+    width: calc(100% - 192px);
     max-width: 760px;
     flex: none;
-    margin: 0 auto !important;
-    text-align: center !important;
-    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+    text-align: left !important;
+    transform: translateY(-50%) !important;
   }
 
   .hero-text .lead,
   .hero-text .hours {
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
+    margin-left: 0;
+    margin-right: 0;
+    text-align: left;
   }
 
   .hero-text h1 {
+    font-size: 52px;
     width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center !important;
+    margin-left: 0;
+    margin-right: 0;
+    text-align: left !important;
     transform: scaleX(min(1, calc((100vw - 36px) / 560px)));
     transform-origin: center;
   }
 
   .hero-text h1 > span {
-    text-align: center !important;
+    text-align: left !important;
   }
 
   .hero-ctas {
-    justify-content: center;
+    justify-content: flex-start;
+  }
+
+  .lead {
+    max-width: 620px;
+    font-size: 19px;
+  }
+
+  .hours {
+    font-size: 15px;
+  }
+
+  .btn {
+    min-width: 0;
+    font-size: 15px !important;
   }
 
   .hero-image-circle {
@@ -290,15 +306,38 @@ function goTo(path) {
   }
 
   .hero-text {
+    left: 24px;
+    width: calc(100% - 48px);
     max-width: 100%;
-    text-align: center;
+    margin: 0 !important;
+    text-align: left !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .hero-text h1 {
+    font-size: 44px;
+    margin-bottom: 28px;
+    margin-left: 0;
+    margin-right: 0;
+    text-align: left !important;
+  }
+
+  .hero-text h1 > span {
+    text-align: left !important;
+  }
+
+  .hero-text .lead,
+  .hero-text .hours {
+    margin-left: 0;
+    margin-right: 0;
+    text-align: left;
   }
 
   .lead { font-size: 17px; }
   .hours { margin-bottom: 32px; }
 
   .hero-ctas {
-    justify-content: center;
+    justify-content: flex-start;
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
@@ -312,9 +351,23 @@ function goTo(path) {
   }
 }
 
+@media (max-width: 639px) {
+  .hero-container {
+    padding: 0 16px !important;
+  }
+
+  .hero-text {
+    left: 16px;
+    width: calc(100% - 32px);
+  }
+}
+
 @media (max-width: 480px) {
-  .hero-container { padding: 0 18px !important; }
-  .hero-text { width: calc(100% - 36px); }
+  .hero-container { padding: 0 16px !important; }
+  .hero-text {
+    left: 16px;
+    width: calc(100% - 32px);
+  }
   .lead { font-size: 16px; }
   .hero-image-circle {
     width: 100%;

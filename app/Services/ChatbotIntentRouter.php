@@ -1790,7 +1790,7 @@ class ChatbotIntentRouter
         $hasRequestTerm = preg_match('/\b(?:document requests?|requests?|requested|requesting|req|hiling|application|hinihiling|humiling)\b/', $message) === 1;
         $hasPersonalReference = $this->hasPersonalReference($message);
         $hasRecordCue = preg_match(
-            '/\b(?:status|pending|accepted|rejected|copy|soft copy|original|pickup|schedule|download|available|availability|latest|recent|update|updates|count|how many|ilan|mayroon|meron|may|number|details?|type|pending request|request status|kalagayan|katayuan|kumusta|kamusta|balita|news|progress(?:ing)?|nakuha|kunin|downloadable)\b/',
+            '/\b(?:status|pending|accepted|rejected|copy|soft copy|original|pickup|pick up|claim|claimed|collect|collecting|schedule|download|available|availability|latest|recent|update|updates|count|how many|ilan|mayroon|meron|may|number|details?|type|pending request|request status|kalagayan|katayuan|kumusta|kamusta|balita|news|progress(?:ing)?|nakuha|kunin|downloadable)\b/',
             $message,
         ) === 1;
 

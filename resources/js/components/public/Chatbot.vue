@@ -114,7 +114,7 @@ async function openChat() {
 async function sendMessage() {
   const text = message.value.trim()
 
-  if (!canSendMessage.value) return
+  if (!canSendMessage.value) return //how
 
   messages.value.push({ role: 'user', content: text })
   persistChatState()
