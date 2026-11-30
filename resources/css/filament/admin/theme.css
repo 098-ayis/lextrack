@@ -1645,6 +1645,114 @@ Edit-Button
     color: color-mix(in srgb, var(--timeline-color) 60%, white);
 }
 
+/* Dedicated client document timeline progress tracker. */
+.document-timeline-status-pill {
+    border: 1px solid color-mix(in srgb, var(--status-color) 32%, transparent);
+    background-color: color-mix(in srgb, var(--status-color) 11%, white);
+    color: var(--status-color);
+}
+
+.document-status-progress {
+    display: grid;
+    grid-template-columns: repeat(var(--progress-stage-count), minmax(8.5rem, 1fr));
+    min-width: 42.5rem;
+}
+
+.document-status-stage {
+    position: relative;
+    padding-inline: 0.75rem;
+    text-align: center;
+}
+
+.document-status-stage:not(:last-child)::after {
+    position: absolute;
+    z-index: 0;
+    top: 1rem;
+    left: calc(50% + 1.25rem);
+    width: calc(100% - 2.5rem);
+    height: 0.1875rem;
+    border-radius: 9999px;
+    background-color: #dbe2ea;
+    content: '';
+}
+
+.document-status-stage[data-connector='complete']::after {
+    background-color: #6366f1;
+}
+
+.document-status-stage-marker {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    width: 2.125rem;
+    height: 2.125rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #cbd5e1;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    color: #ffffff;
+}
+
+.document-status-stage-marker svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.document-status-stage[data-state='complete'] .document-status-stage-marker {
+    border-color: #6366f1;
+    background-color: #6366f1;
+}
+
+.document-status-stage[data-state='current'] .document-status-stage-marker {
+    border: 3px solid var(--stage-color);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--stage-color) 15%, transparent);
+}
+
+.document-status-stage[data-state='current'] .document-status-stage-marker > span {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background-color: var(--stage-color);
+}
+
+.document-status-stage[data-state='current'] > span:nth-of-type(2) {
+    color: var(--stage-color);
+}
+
+.dark .document-timeline-status-pill {
+    border-color: color-mix(in srgb, var(--status-color) 55%, #374151);
+    background-color: color-mix(in srgb, var(--status-color) 20%, #111827);
+    color: color-mix(in srgb, var(--status-color) 72%, white);
+}
+
+.dark .document-status-stage:not(:last-child)::after {
+    background-color: #374151;
+}
+
+.dark .document-status-stage[data-connector='complete']::after {
+    background-color: #818cf8;
+}
+
+.dark .document-status-stage-marker {
+    border-color: #64748b;
+    background-color: #111827;
+}
+
+.dark .document-status-stage[data-state='complete'] .document-status-stage-marker {
+    border-color: #818cf8;
+    background-color: #818cf8;
+}
+
+.dark .document-status-stage[data-state='current'] .document-status-stage-marker {
+    border-color: color-mix(in srgb, var(--stage-color) 72%, white);
+    background-color: #111827;
+}
+
+.dark .document-status-stage[data-state='current'] .document-status-stage-marker > span {
+    background-color: color-mix(in srgb, var(--stage-color) 72%, white);
+}
+
 /* Filament table column headers */
 .fi-ta-table thead tr,
 .fi-ta-table thead .fi-ta-header-cell,
