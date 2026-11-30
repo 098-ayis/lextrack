@@ -2157,7 +2157,7 @@
                 />
 
                 <span>
-                    Select a conversation to start messaging
+                    You don't have any conversations yet.
                 </span>
 
             </div>

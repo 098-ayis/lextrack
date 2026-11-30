@@ -319,21 +319,8 @@ class Document extends Page implements HasTable
                 ];
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | 1. Keep the existing LAO number, or assign one to a new request
-            |--------------------------------------------------------------------------
-            */
-
-            /*
-            |--------------------------------------------------------------------------
-            | 2. Accept document
-            |--------------------------------------------------------------------------
-            */
-
             $document->update([
-                // A revised document is the same request, so never replace an
-                // LAO number that was already assigned to it.
+                // A revised document is the same request, so LAO number doesn't change
                 'lao_number' => $document->lao_number
                     ?: DocumentModel::generateLaoNumber($document->created_at),
                 'status' => 'in_progress',
@@ -351,12 +338,8 @@ class Document extends Page implements HasTable
                 'Document accepted',
                 'Accepted the document and moved it to Incoming.'
             );
-            /*
-            |--------------------------------------------------------------------------
-            | 3. Create conversation
-            |--------------------------------------------------------------------------
-            */
 
+            // 3. Create conversation
             $conversation = Conversation::firstOrCreate(
                 [
                     'document_id' => $document->document_id,
@@ -367,11 +350,8 @@ class Document extends Page implements HasTable
                 ]
             );
 
-            /*
-            |--------------------------------------------------------------------------
-            | 4. Add client as participant
-            |--------------------------------------------------------------------------
-            */
+            // 4. Add client as participant
+
 
             if ($document->user_id) {
                 $conversation->participants()->syncWithoutDetaching([
@@ -381,11 +361,8 @@ class Document extends Page implements HasTable
                 ]);
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | 5. Add staff participants
-            |--------------------------------------------------------------------------
-            */
+            // 5. Add staff participants
+
 
             $staffIds = User::role(User::ADMIN_ROLES)
                 ->pluck('id');
@@ -398,11 +375,8 @@ class Document extends Page implements HasTable
                 ]);
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | 6. Create initial message
-            |--------------------------------------------------------------------------
-            */
+            // 6. Create initial message
+
 
             if (! $conversation->messages()->exists()) {
                 Message::create([
@@ -430,11 +404,8 @@ class Document extends Page implements HasTable
                 ->send();
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | 7. Send acceptance notification
-        |--------------------------------------------------------------------------
-        */
+        // 7. Send acceptance notification
+
 
         if ($result['accepted'] && $document->user) {
             Notification::make()
@@ -1040,7 +1011,7 @@ class Document extends Page implements HasTable
                             ->visible(fn (Get $get): bool => $get('action_type_mode') === self::OTHER_ACTION_TYPE)
                             ->dehydrated(fn (Get $get): bool => $get('action_type_mode') === self::OTHER_ACTION_TYPE)
                             ->required(fn (Get $get): bool => $get('action_type_mode') === self::OTHER_ACTION_TYPE),
-                    
+
                         Select::make('office_unit')
                             ->label('Office / Unit')
                             ->options(fn () => OfficeUnit::query()
@@ -1554,7 +1525,7 @@ class Document extends Page implements HasTable
                                 ->label('Deadline')
                                 ->default(now()->toDateString()),
 
-                            
+
                         ]),
 
                     Textarea::make('particulars')
@@ -2143,7 +2114,7 @@ class Document extends Page implements HasTable
             ->color('success')
             ->size('xs')
             ->modalHeading('Accept Document')
-            
+
             ->schema(function (array $arguments, ?DocumentModel $record = null): array {
                 $document = $record ?? DocumentModel::find($arguments['document'] ?? null);
 
@@ -2165,7 +2136,7 @@ class Document extends Page implements HasTable
                                 ->required(),
 
                         ]),
-                        
+
                          Select::make('action_type')
                                 ->label('Action Taken')
                                 ->options(fn () => ActionType::query()
@@ -2872,8 +2843,8 @@ class Document extends Page implements HasTable
             ? basename($file)
             : null;
     }
-    
-    
+
+
     protected function casts(): array
     {
         return [

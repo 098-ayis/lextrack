@@ -3,6 +3,20 @@
 return [
     /*
     |--------------------------------------------------------------------------
+    | Approved knowledge base
+    |--------------------------------------------------------------------------
+    |
+    | Set LEXTRACK_KNOWLEDGE_BASE_PATH in production to the absolute path of
+    | the read-only approved guide. When it is not set, the application keeps
+    | the local storage path and can fall back to Render's Secret File path.
+    |
+    */
+    'knowledge_base_path' => env('LEXTRACK_KNOWLEDGE_BASE_PATH'),
+    'knowledge_base_local_path' => storage_path('app/ai-knowledge/lextrack-guide.md'),
+    'knowledge_base_render_secret_path' => '/etc/secrets/lextrack-guide.md',
+
+    /*
+    |--------------------------------------------------------------------------
     | Prohibited chatbot terms
     |--------------------------------------------------------------------------
     |

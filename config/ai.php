@@ -130,7 +130,9 @@ return [
             'driver' => 'openai',
             'key' => env('OPENAI_API_KEY'),
             'url' => env('OPENAI_URL', 'https://api.openai.com/v1'),
-            'store' => env('OPENAI_STORE', true),
+            // Keep provider-side response storage disabled by default. The
+            // chatbot performs its own short-lived, filtered session history.
+            'store' => env('OPENAI_STORE', false),
         ],
 
         'openai-compatible' => [

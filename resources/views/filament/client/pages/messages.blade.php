@@ -2163,7 +2163,7 @@
         wire:poll.4s="refreshConversation"
     >
 
-        @if (! $selectedConversation)
+        @if (! $selectedConversation && $conversations->isNotEmpty())
 
             <div class="empty-thread">
 
@@ -2172,12 +2172,12 @@
                 />
 
                 <span>
-                    Select a conversation to start messaging
+                    You don't have any conversations yet.
                 </span>
 
             </div>
 
-        @else
+        @elseif ($conversations->isNotEmpty())
 
             @php
                 $activeConversation = $activeConversationRecord

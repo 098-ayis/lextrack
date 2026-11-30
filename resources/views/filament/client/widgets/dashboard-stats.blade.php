@@ -3,24 +3,20 @@
     <div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
         <!-- Total Documents -->
-        <a
-            href="{{ \App\Filament\Client\Pages\Documents::getUrl(['tab' => 'all']) }}"
+        <a href="{{ \App\Filament\Client\Pages\Documents::getUrl(['tab' => 'all']) }}"
             class="block rounded-lg transition hover:-translate-y-0.5 hover:shadow-md"
         >
-            <div
-                class="rounded-lg border-t-[6px] border-t-orange-600 bg-white
+            <div class="rounded-lg border-t-[6px] border-t-orange-600 bg-white
                        p-4 shadow-sm dark:bg-gray-800 dark:ring-1 dark:ring-white/10
                        sm:p-5 lg:p-6"
             >
-            <h3
-                class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500
                        dark:text-gray-400"
             >
                 Total Documents
             </h3>
 
-            <p
-                class="text-3xl font-bold leading-none text-gray-900
+            <p class="text-3xl font-bold leading-none text-gray-900
                        dark:text-gray-100 sm:text-4xl"
             >
                 {{ $total ?? 0 }}
@@ -29,24 +25,20 @@
         </a>
 
         <!-- Pending -->
-        <a
-            href="{{ \App\Filament\Client\Pages\Documents::getUrl(['tab' => 'pending']) }}"
+        <a href="{{ \App\Filament\Client\Pages\Documents::getUrl(['tab' => 'pending']) }}"
             class="block rounded-lg transition hover:-translate-y-0.5 hover:shadow-md"
         >
-            <div
-                class="rounded-lg border-t-[6px] border-t-yellow-500 bg-white
+            <div class="rounded-lg border-t-[6px] border-t-yellow-500 bg-white
                        p-4 shadow-sm dark:bg-gray-800 dark:ring-1 dark:ring-white/10
                        sm:p-5 lg:p-6"
             >
-            <h3
-                class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500
                        dark:text-gray-400"
             >
                 Pending
             </h3>
 
-            <p
-                class="text-3xl font-bold leading-none text-gray-900
+            <p class="text-3xl font-bold leading-none text-gray-900
                        dark:text-gray-100 sm:text-4xl"
             >
                 {{ $pending ?? 0 }}
