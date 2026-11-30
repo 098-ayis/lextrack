@@ -26,7 +26,7 @@ use RyanChandler\LaravelCloudflareTurnstile\Rules\Turnstile;
 use App\Http\Middleware\EnsureLegalStaff;
 
 use App\Services\LexTrackKnowledgeBaseService;
-use Illuminate\Support\Facades\Route;
+
 
 Route::get('/debug-chatbot-kb', function (LexTrackKnowledgeBaseService $kb) {
     $localPath = config('chatbot.knowledge_base_local_path');
