@@ -1413,7 +1413,7 @@ class Cabinet extends Page
     {
         $path = array_values(array_filter(array_map('strval', $path), static fn (string $segment): bool => $segment !== ''));
         $isOfficeWithinCurrentType = count($this->currentPath) === 2
-            && ($this->currentPath[0] ?? null) === 'Document Types'
+            && in_array($this->currentPath[0] ?? null, ['Document Types', 'Archived'], true)
             && count($path) === 3
             && array_slice($path, 0, 2) === $this->currentPath;
         $node = $this->nodeAtPath($path);

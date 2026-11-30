@@ -299,12 +299,12 @@
 
         $isRoot = $currentPath === [];
         $currentNode = $this->nodeAtPath($currentPath);
-        $isDocumentTypeOfficePicker = count($currentPath) === 2
-            && ($currentPath[0] ?? null) === 'Document Types';
+        $isTypeOfficePicker = count($currentPath) === 2
+            && in_array($currentPath[0] ?? null, ['Document Types', 'Archived'], true);
         $selectedOfficeNode = [];
 
         if (
-            $isDocumentTypeOfficePicker
+            $isTypeOfficePicker
             && count($selectedOfficePath) === 3
             && array_slice($selectedOfficePath, 0, 2) === $currentPath
         ) {
@@ -463,7 +463,7 @@
                 <span class="cabinet-toolbar-divider" aria-hidden="true"></span>
 
 
-                @if(! $isDocumentTypeOfficePicker && $filterOptions->isNotEmpty())
+                @if(! $isTypeOfficePicker && $filterOptions->isNotEmpty())
                     <select wire:model.live="sourceFilter" aria-label="Filter by office or source" class="cabinet-source-filter cabinet-toolbar-control rounded-lg px-3 py-2.5 text-sm font-medium text-gray-800 dark:text-gray-100">
                         <option value="all">All sources</option>
                         @foreach ($filterOptions as $office)
@@ -587,7 +587,7 @@
                     $visibleNodes = $isRoot ? $rootNodes : $currentChildren;
                 @endphp
                 @if($visibleNodes->isNotEmpty())
-                    @if($isDocumentTypeOfficePicker)
+                    @if($isTypeOfficePicker)
                         <div
                             x-data="{ selectedOffice: @js($selectedOfficeName) }"
                             class="cabinet-office-pills"
@@ -646,7 +646,7 @@
                     @endif
                 @endif
 
-                <div class="{{ $isRoot || ($isDocumentTypeOfficePicker && $selectedOfficeNode === []) ? 'hidden' : ($viewMode === 'tiles' ? 'mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900') }}">
+                <div class="{{ $isRoot || ($isTypeOfficePicker && $selectedOfficeNode === []) ? 'hidden' : ($viewMode === 'tiles' ? 'mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900') }}">
                     @if($currentDocuments->isEmpty())
                         <div class="{{ $viewMode === 'tiles' ? 'col-span-full rounded-xl border border-gray-200 bg-white' : '' }} px-6 py-10 text-center dark:border-gray-700 dark:bg-gray-900">
                             <x-heroicon-o-document class="mx-auto h-9 w-9 text-gray-300 dark:text-gray-600" />
