@@ -5,9 +5,9 @@
       headerBackground
     ]"
   >
-    <div class="mx-auto flex w-full min-w-0 items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4 md:px-[96px] md:py-5">
+    <div class="mx-auto flex w-full min-w-0 items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4 md:py-5 md:pl-0 md:pr-24">
 
-      <div class="flex min-w-0 items-center gap-4 lg:gap-16">
+      <div class="flex min-w-0 items-center gap-4 md:ml-24 lg:gap-16">
         <!-- Logo -->
         <RouterLink to="/" class="flex min-w-0 items-center gap-2 sm:gap-4">
           <img
