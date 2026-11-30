@@ -23,6 +23,8 @@ storage/framework/sessions/*
 storage/framework/views/*
 storage/app/*
 !storage/app/.gitignore
+!storage/app/ai-knowledge/
+!storage/app/ai-knowledge/lextrack-guide.md
 
 database/*.sqlite
 
