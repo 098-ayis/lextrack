@@ -97,7 +97,7 @@ class ClientDocumentLookupService
                 $this->withDocumentLabel($label, 'Your latest submitted document is currently Outgoing.'),
 
             'completed' =>
-                $this->withDocumentLabel($label, 'Your latest submitted document is Completed.'),
+                $this->withDocumentLabel($label, 'Your latest submitted document is For Release.'),
 
             'returned' =>
                 $this->withDocumentLabel($label, 'Your latest submitted document is currently Returned. ')
@@ -180,8 +180,8 @@ class ClientDocumentLookupService
 
         $reply = match (true) {
             $status === 'completed' => $filipinoLike
-                ? "Oo. {$label} ay Completed."
-                : "Yes. {$label} is Completed.",
+                ? "Oo. {$label} ay For Release."
+                : "Yes. {$label} is For Release.",
             $status === 'rejected' => $filipinoLike
                 ? "Hindi. {$label} ay Rejected."
                 : "No. {$label} is Rejected.",
@@ -238,16 +238,16 @@ class ClientDocumentLookupService
         $completionDate = $this->verifiedCompletionDate($document);
         if ($completionDate === null) {
             $reply = $filipinoLike
-                ? "Oo. {$label} ay Completed, pero walang verified completion date na nakatala."
-                : "Yes. {$label} is Completed, but no verified completion date is recorded.";
+                ? "Oo. {$label} ay For Release, pero walang verified completion date na nakatala."
+                : "Yes. {$label} is For Release, but no verified completion date is recorded.";
 
             return $this->documentResult($reply, (int) $document->document_id, $status);
         }
 
         $formatted = $completionDate->format('F j, Y g:i A');
         $reply = $filipinoLike
-            ? "Oo. {$label} ay Completed. Completion date: {$formatted}."
-            : "Yes. {$label} is Completed. Completion date: {$formatted}.";
+            ? "Oo. {$label} ay For Release. Completion date: {$formatted}."
+            : "Yes. {$label} is For Release. Completion date: {$formatted}.";
 
         return $this->documentResult($reply, (int) $document->document_id, $status);
     }
@@ -288,8 +288,8 @@ class ClientDocumentLookupService
 
         if ($status !== 'completed') {
             $reply = $filipinoLike
-                ? "Hindi pa Completed ang {$label}; kasalukuyang {$statusLabel} ito. Wala pang verified completion date."
-                : "{$label} is currently {$statusLabel}, not Completed. No verified completion date is available.";
+                ? "Hindi pa For Release ang {$label}; kasalukuyang {$statusLabel} ito. Wala pang verified completion date."
+                : "{$label} is currently {$statusLabel}, not For Release. No verified completion date is available.";
 
             return $this->documentResult($reply, (int) $document->document_id, $status);
         }
@@ -297,16 +297,16 @@ class ClientDocumentLookupService
         $completionDate = $this->verifiedCompletionDate($document);
         if ($completionDate === null) {
             $reply = $filipinoLike
-                ? "{$label} ay Completed, pero walang verified completion date na nakatala."
-                : "{$label} is Completed, but no verified completion date is recorded.";
+                ? "{$label} ay For Release, pero walang verified completion date na nakatala."
+                : "{$label} is For Release, but no verified completion date is recorded.";
 
             return $this->documentResult($reply, (int) $document->document_id, $status);
         }
 
         $formatted = $completionDate->format('F j, Y g:i A');
         $reply = $filipinoLike
-            ? "{$label} ay Completed. Completion date: {$formatted}."
-            : "{$label} is Completed. Completion date: {$formatted}.";
+            ? "{$label} ay For Release. Completion date: {$formatted}."
+            : "{$label} is For Release. Completion date: {$formatted}.";
 
         return $this->documentResult($reply, (int) $document->document_id, $status);
     }
@@ -1247,7 +1247,7 @@ class ClientDocumentLookupService
             'pending' => $filipinoLike ? "{$label} ay Pending." : "{$label} is Pending.",
             'in_progress' => $this->inProgressStatus($user, $documentId, $laoNumber, $label, $filipinoLike),
             'outgoing' => $this->outgoingStatus($user, $documentId, $laoNumber, $label, $filipinoLike),
-            'completed' => $filipinoLike ? "{$label} ay Completed." : "{$label} is Completed.",
+            'completed' => $filipinoLike ? "{$label} ay For Release." : "{$label} is For Release.",
             'rejected' => $filipinoLike
                 ? "{$label} ay Rejected. Tingnan ang authorized rejection reason sa Documents page."
                 : "{$label} is Rejected. Please view its authorized rejection reason in the Documents page.",
@@ -1397,7 +1397,7 @@ class ClientDocumentLookupService
             'in_progress' => 'In Progress',
             'pending' => 'Pending',
             'outgoing' => 'Outgoing',
-            'completed' => 'Completed',
+            'completed' => 'For Release',
             'returned' => 'Returned',
             'rejected' => 'Rejected',
             'archived' => 'Archived',

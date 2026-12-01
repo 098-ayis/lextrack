@@ -14,7 +14,7 @@
                 @foreach ([
                     'pending' => ['label' => 'Pending', 'icon' => 'heroicon-o-document-text'],
                     'ready_for_pickup' => ['label' => 'Ready for Pickup', 'icon' => 'heroicon-o-clock'],
-                    'completed' => ['label' => 'Completed', 'icon' => 'heroicon-o-check-circle'],
+                    'completed' => ['label' => 'For Release', 'icon' => 'heroicon-o-check-circle'],
                     'rejected' => ['label' => 'Rejected', 'icon' => 'heroicon-o-x-circle'],
                 ] as $section => $item)
                     <button

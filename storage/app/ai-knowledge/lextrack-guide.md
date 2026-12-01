@@ -417,13 +417,13 @@ Outgoing does not necessarily mean that processing has been completed.
 
 For an authorized LAO-number inquiry, the chatbot returns the Outgoing status, recorded destination, and recorded date sent. A missing destination or date is reported as not recorded; a destination is not a claim about current physical location.
 
-## 7.4 Completed
+## 7.4 For Release
 
-A document is classified as Completed when all required processing activities and necessary administrative or legal actions have been finalized.
+A document is classified as For Release when all required processing activities and necessary administrative or legal actions have been finalized.
 
 This status indicates that no further processing is currently required by the Legal Affairs Office.
 
-For an authorized LAO-number inquiry, the chatbot reports Completed only and does not append other document fields.
+For an authorized LAO-number inquiry, the chatbot reports For Release only and does not append other document fields.
 
 ## 7.5 Rejected
 
@@ -647,13 +647,13 @@ These notifications help users stay informed about relevant activities and updat
 
 ## 12.2 Email Notifications
 
-The implemented accepted, rejected, and completed document notifications use both the mail and in-app database channels. The account email is validated as a Bicol University address at login. The application does not verify whether a particular email was delivered or read.
+The implemented accepted, rejected, and for-release document notifications use both the mail and in-app database channels. The account email is validated as a Bicol University address at login. The application does not verify whether a particular email was delivered or read.
 
 - Document Accepted: The Legal Affairs Office has reviewed and accepted the submitted document for further processing.
 
 - Document Rejected: The submitted document has been rejected during the initial validation process.
 
-- Document Completed: The Legal Affairs Office has completed the required processing of the document.
+- Document For Release: The Legal Affairs Office has completed the required processing and the document is ready for release.
 
 The chatbot must not claim that a revision-request email was sent: revision instructions are provided through the document's Messages conversation. Personal-email notification support is not verified; do not tell clients they can add or use a personal email for LexTrack notifications.
 
@@ -707,9 +707,9 @@ The document has been accepted and is undergoing the necessary administrative or
 
 The document has been transmitted, forwarded, or referred to another office or authorized recipient. More action or a response may still be necessary.
 
-## 13.10 What does Completed mean?
+## 13.10 What does For Release mean?
 
-The required processing activities and necessary actions have been finalized. Do not claim a particular document is Completed without a current, verified database result.
+The required processing activities and necessary actions have been finalized. Do not claim a particular document is For Release without a current, verified database result.
 
 ## 13.11 Why was my document rejected?
 
@@ -791,7 +791,7 @@ The chatbot's LAO-number response is limited by status:
 
 - Outgoing: status, recorded destination, and date sent. The destination is not necessarily the current physical location.
 
-- Completed: Completed only.
+- For Release: For Release only.
 
 - Rejected: status and the recorded rejection reason when the authenticated client selects an authorized document and Laravel verifies that its current status is Rejected. Otherwise, provide status-specific guidance only.
 

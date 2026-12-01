@@ -84,7 +84,7 @@
             </a>
 
 
-            {{-- COMPLETED --}}
+            {{-- FOR RELEASE --}}
             <a
                 href="{{ \App\Filament\Pages\Document::getUrl(['section' => 'completed']) }}"
                 wire:navigate
@@ -92,7 +92,7 @@
             >
                 <div class="dashboard-stat-main">
                     <div>
-                        <p class="dashboard-stat-label text-[15px] font-medium text-gray-500 dark:text-gray-400">Completed</p>
+                        <p class="dashboard-stat-label text-[15px] font-medium text-gray-500 dark:text-gray-400">For Release</p>
                         <p class="dashboard-stat-value mt-2 text-4xl font-bold text-gray-950 dark:text-white">{{ number_format($stats['completed']) }}</p>
                     </div>
                     @include('filament.pages.partials.stat-bars')
@@ -250,7 +250,7 @@
                         <option value="">All Status</option>
                         <option value="pending">Pending</option>
                         <option value="in_progress">Active</option>
-                        <option value="completed">Completed</option>
+                        <option value="completed">For Release</option>
                         <option value="returned">Returned</option>
                         <option value="archived">Archived</option>
                         <option value="outgoing">Outgoing</option>
@@ -302,6 +302,7 @@
                                 $statusLabel = match ($document->status) {
                                     'in_progress' => 'Incoming',
                                     'outgoing' => 'Outgoing',
+                                    'completed' => 'For Release',
                                     default => ucwords(str_replace('_', ' ', (string) $document->status)),
                                 };
 

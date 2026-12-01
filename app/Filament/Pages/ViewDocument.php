@@ -801,7 +801,7 @@ class ViewDocument extends Page implements HasForms
                         ->options([
                             'pending' => 'Pending',
                             'in_progress' => 'Incoming',
-                            'completed' => 'Completed',
+                            'completed' => 'For Release',
                             'returned' => 'Returned',
                             'outgoing' => 'Outgoing',
                             'rejected' => 'Rejected',

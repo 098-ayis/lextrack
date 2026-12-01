@@ -132,10 +132,10 @@
                             @if ($activeTab === 'requested')
                                 <option value="for_release">Accepted</option>
                                 <option value="ready_for_pickup">Ready for Pickup</option>
-                                <option value="completed">Completed</option>
+                                <option value="completed">For Release</option>
                             @else
                                 <option value="in_progress">In Progress</option>
-                                <option value="completed">Completed</option>
+                                <option value="completed">For Release</option>
                             @endif
                             <option value="rejected">Rejected</option>
                         </select>
@@ -278,7 +278,7 @@
             margin: 0 !important;
         }
 
-        .client-documents-page .fi-ta-cell-particulars > .fi-ta-col {
+        .client-documents-page .fi-ta-cell-description > .fi-ta-col {
             padding-left: 0 !important;
             padding-right: 0 !important;
         }
@@ -329,9 +329,9 @@
         }
 
         /* Show complete descriptions and wrap them within their table cells. */
-        .client-documents-page .fi-ta-cell-particulars > .fi-ta-col,
-        .client-documents-page .fi-ta-cell-particulars .fi-ta-text,
-        .client-documents-page .fi-ta-cell-particulars .fi-ta-text-item {
+        .client-documents-page .fi-ta-cell-description > .fi-ta-col,
+        .client-documents-page .fi-ta-cell-description .fi-ta-text,
+        .client-documents-page .fi-ta-cell-description .fi-ta-text-item {
             min-width: 0 !important;
             max-width: 100%;
             overflow: visible;
@@ -444,8 +444,8 @@
                 width: 17% !important;
             }
 
-            .client-documents-page .client-documents-table-rejected .fi-ta-table .fi-ta-header-cell-particulars,
-            .client-documents-page .client-documents-table-rejected .fi-ta-table .fi-ta-cell-particulars {
+            .client-documents-page .client-documents-table-rejected .fi-ta-table .fi-ta-header-cell-description,
+            .client-documents-page .client-documents-table-rejected .fi-ta-table .fi-ta-cell-description {
                 width: 31% !important;
             }
 

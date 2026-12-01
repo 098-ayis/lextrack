@@ -139,4 +139,77 @@ class CabinetTest extends TestCase
         $this->assertSame(4, DB::table('documents')->count());
         $this->assertSame(['MOA', 'Proposal', 'Others'], DocumentType::query()->orderedForChoices()->pluck('type_name')->all());
     }
+
+    public function test_office_documents_can_be_selected_inline_for_active_and_archived_types(): void
+    {
+        $officePath = ['Document Types', 'MOA', 'CS'];
+        $archivedOfficePath = ['Archived', 'Contract', 'CS'];
+        $page = new Cabinet;
+        $page->cabinetTree = [
+            'Document Types' => [
+                'name' => 'Document Types',
+                'path' => ['Document Types'],
+                'folder_id' => null,
+                'documents' => [],
+                'children' => [
+                    'MOA' => [
+                        'name' => 'MOA',
+                        'path' => ['Document Types', 'MOA'],
+                        'folder_id' => null,
+                        'documents' => [],
+                        'children' => [
+                            'CS' => [
+                                'name' => 'CS',
+                                'path' => $officePath,
+                                'folder_id' => null,
+                                'documents' => [['id' => 4, 'name' => 'MOA document']],
+                                'children' => [],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'Archived' => [
+                'name' => 'Archived',
+                'path' => ['Archived'],
+                'folder_id' => null,
+                'documents' => [],
+                'children' => [
+                    'Contract' => [
+                        'name' => 'Contract',
+                        'path' => ['Archived', 'Contract'],
+                        'folder_id' => null,
+                        'documents' => [],
+                        'children' => [
+                            'CS' => [
+                                'name' => 'CS',
+                                'path' => $archivedOfficePath,
+                                'folder_id' => null,
+                                'documents' => [['id' => 5, 'name' => 'Archived contract']],
+                                'children' => [],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+        $page->currentPath = ['Document Types', 'MOA'];
+
+        $page->showOfficeDocuments($officePath);
+
+        $this->assertSame(['Document Types', 'MOA'], $page->currentPath);
+        $this->assertSame($officePath, $page->selectedOfficePath);
+        $page->selectItem('MOA document', 4);
+        $this->assertSame($officePath, $page->selectedOfficePath);
+
+        $defaults = new \ReflectionMethod($page, 'currentDocumentDefaults');
+        $this->assertSame(['MOA', 'CS'], $defaults->invoke($page));
+
+        $page->openNode(['Archived', 'Contract']);
+        $page->showOfficeDocuments($archivedOfficePath);
+
+        $this->assertSame(['Archived', 'Contract'], $page->currentPath);
+        $this->assertSame($archivedOfficePath, $page->selectedOfficePath);
+        $this->assertSame(['Contract', 'CS'], $defaults->invoke($page));
+    }
 }

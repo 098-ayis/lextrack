@@ -2,26 +2,24 @@
 
 namespace App\Filament\Client\Pages;
 
-use App\Filament\Client\Pages\DocumentTimeline;
 use App\Filament\Client\Pages\Messages as ClientMessages;
-use App\Filament\Client\Pages\ViewDocument;
 use App\Models\Document;
 use App\Models\DocumentRequest;
 use App\Services\DocumentQrToken;
-use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
-use Filament\Pages\Page;
-use Filament\Notifications\Notification;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ViewColumn;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use chillerlan\QRCode\Output\QROutputInterface;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Documents extends Page implements HasTable
 {
@@ -30,18 +28,27 @@ class Documents extends Page implements HasTable
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?string $navigationLabel = 'Documents';
+
     protected static ?string $title = 'Documents';
+
     protected static ?string $slug = 'documents';
 
-    protected string $view = 'filament.client.pages.documents'; 
+    protected string $view = 'filament.client.pages.documents';
 
-    public string $activeTab = 'all'; 
+    public string $activeTab = 'all';
+
     public ?int $highlightedDocumentId = null;
+
     public string $documentSearch = '';
+
     public string $documentType = '';
+
     public string $documentStatus = '';
+
     public ?int $qrCodeDocumentId = null;
+
     public ?string $qrCodeDocumentName = null;
+
     public ?string $qrCodeSvg = null;
 
     public function getHeading(): string
@@ -101,7 +108,7 @@ class Documents extends Page implements HasTable
 
         $this->activeTab = $tab;
 
-        $this->resetTable(); 
+        $this->resetTable();
     }
 
     public function updatedDocumentSearch(): void
@@ -235,7 +242,7 @@ class Documents extends Page implements HasTable
 
                     $query->where(function ($query) use ($search) {
                         $query
-                            ->where('particulars', 'like', "%{$search}%")
+                            ->where('description', 'like', "%{$search}%")
                             ->orWhere('office_unit', 'like', "%{$search}%")
                             ->orWhere('lao_number', 'like', "%{$search}%");
                     });
@@ -277,7 +284,7 @@ class Documents extends Page implements HasTable
                             ->orWhere('purpose_details', 'like', "%{$search}%")
                             ->orWhereHas('document', function (Builder $documentQuery) use ($search): void {
                                 $documentQuery
-                                    ->where('particulars', 'like', "%{$search}%")
+                                    ->where('description', 'like', "%{$search}%")
                                     ->orWhere('office_unit', 'like', "%{$search}%")
                                     ->orWhere('lao_number', 'like', "%{$search}%");
                             });
@@ -347,12 +354,14 @@ class Documents extends Page implements HasTable
                 : match ($normalizedStatus) {
                     'for_release' => 'Accepted',
                     'ready_for_pickup' => 'Ready for Pickup',
+                    'completed' => 'For Release',
                     default => ucfirst((string) $status),
                 })
             : (blank($status)
                 ? '—'
                 : match ($normalizedStatus) {
-                    'archived' => 'Completed',
+                    'archived' => 'For Release',
+                    'completed' => 'For Release',
                     'outgoing' => 'In Progress',
                     'accepted' => 'Accepted',
                     default => ucwords(str_replace('_', ' ', (string) $status)),
@@ -503,8 +512,7 @@ class Documents extends Page implements HasTable
                 TextColumn::make('pickup_at')
                     ->label('PICKUP')
                     ->state(
-                        fn (DocumentRequest $record): string =>
-                            $record->pickup_at
+                        fn (DocumentRequest $record): string => $record->pickup_at
                                 ? $record->pickup_at->format('M d, Y|g:i A')
                                 : '—'
                     )
@@ -570,19 +578,16 @@ class Documents extends Page implements HasTable
                 ->icon('heroicon-o-chat-bubble-left-right')
                 ->color('gray')
                 ->tooltip(
-                    fn (Document $record): string =>
-                        $this->documentActionsUnavailable($record)
+                    fn (Document $record): string => $this->documentActionsUnavailable($record)
                             ? $this->documentActionTooltip($record, 'Messaging')
                             : 'Message'
                 )
                 ->disabled(
-                    fn (Document $record): bool =>
-                        $this->documentActionsUnavailable($record)
+                    fn (Document $record): bool => $this->documentActionsUnavailable($record)
                         || ! $record->isAvailableForMessaging()
                 )
                 ->url(
-                    fn (Document $record): ?string =>
-                        $record->isAvailableForMessaging()
+                    fn (Document $record): ?string => $record->isAvailableForMessaging()
                             ? ClientMessages::getUrl([
                                 'document' => $record->getPublicRouteKey(),
                             ])
@@ -628,8 +633,7 @@ class Documents extends Page implements HasTable
                         ['document' => $record->getPublicRouteKey()]
                     )
                 )
-                ->visible(fn (Document $record): bool =>
-                    $this->clientCanAccessFile($record) && filled($record->file_path)
+                ->visible(fn (Document $record): bool => $this->clientCanAccessFile($record) && filled($record->file_path)
                 )
                 ->openUrlInNewTab(),
 
@@ -652,8 +656,7 @@ class Documents extends Page implements HasTable
                         ]
                     )
                 )
-                ->visible(fn (Document $record): bool =>
-                    $this->clientCanAccessFile($record) && filled($record->file_path)
+                ->visible(fn (Document $record): bool => $this->clientCanAccessFile($record) && filled($record->file_path)
                 )
                 ->openUrlInNewTab(),
         ])
@@ -701,12 +704,10 @@ class Documents extends Page implements HasTable
                     )
                     ->alignCenter(),
 
-                
                 ViewColumn::make('document_type')
                     ->label('TYPE')
                     ->view('filament.tables.columns.document-type')
                     ->alignCenter(),
-
 
                 TextColumn::make('description')
                     ->label('DOCUMENT DESCRIPTION')

@@ -65,7 +65,7 @@
 
         .row {
             display: grid;
-            grid-template-columns: 11rem 1fr;
+            grid-template-columns: 9rem 1fr;
             gap: 1rem;
             padding: .85rem 0;
             border-bottom: 1px solid #f1f5f9;
@@ -107,105 +107,22 @@
 </head>
 <body>
     @php
-        $statusLabels = [
-            'pending' => 'Pending',
-            'in_progress' => 'Incoming / In Progress',
-            'outgoing' => 'Outgoing',
-            'completed' => 'Archived / Completed',
-            'rejected' => 'Rejected',
-        ];
-
-        $statusColors = [
-            'pending' => ['background: #fef3c7', 'color: #b45309'],
-            'in_progress' => ['background: #dbeafe', 'color: #1d4ed8'],
-            'outgoing' => ['background: #e0e7ff', 'color: #4338ca'],
-            'completed' => ['background: #dcfce7', 'color: #15803d'],
-            'rejected' => ['background: #fee2e2', 'color: #b91c1c'],
-        ];
-
-        $statusStyle = implode('; ', $statusColors[$document->status] ?? ['background: #f1f5f9', 'color: #475569']);
-        $documentType = $document->document_type_label ?? 'Not specified';
+        $clientStatus = app(\App\Services\ClientDocumentStatus::class)->for($document);
+        $statusStyle = 'background: color-mix(in srgb, '.$clientStatus['color'].' 14%, white); color: '.$clientStatus['color'];
     @endphp
 
     <main>
         <section class="card">
             <div class="heading">
-                <h1>Document Details</h1>
-                <p class="subtitle">This information was opened from a document QR code.</p>
+                <h1>Document Status</h1>
+                <p class="subtitle">For security, this public page only shows the document's general status.</p>
                 <span class="status" style="{{ $statusStyle }}">
-                    {{ $statusLabels[$document->status] ?? ucfirst(str_replace('_', ' ', $document->status ?? 'Unknown')) }}
+                    {{ $clientStatus['label'] }}
                 </span>
             </div>
 
-            <dl>
-                <div class="row">
-                    <dt>LAO Number</dt>
-                    <dd>{{ $document->lao_number ?: 'Not assigned' }}</dd>
-                </div>
-                <div class="row">
-                    <dt>Document Type</dt>
-                    <dd>{{ $documentType }}</dd>
-                </div>
-                <div class="row">
-                    <dt>Uploaded By</dt>
-                    <dd>{{ $document->user?->historical_display_name ?? 'Unknown user' }}</dd>
-                </div>
-                <div class="row">
-                    <dt>Office / Unit</dt>
-                    <dd>{{ $document->office_unit_label ?: 'Not specified' }}</dd>
-                </div>
-                <div class="row">
-                    <dt>Particulars</dt>
-                    <dd>{{ $document->particulars ?: 'Not specified' }}</dd>
-                </div>
-                <div class="row">
-                    <dt>Action Taken</dt>
-                    <dd>{{ $document->action_type_label ?? 'Not specified' }}</dd>
-                </div>
-                <div class="row">
-                    <dt>Deadline</dt>
-                    <dd>{{ $document->deadline?->format('F d, Y') ?? 'No deadline set' }}</dd>
-                </div>
-                <div class="row">
-                    <dt>Uploaded Date</dt>
-                    <dd>{{ $document->created_at?->format('F d, Y h:i A') ?? 'Not available' }}</dd>
-                </div>
-                <div class="row">
-                    <dt>Latest Updated</dt>
-                    <dd>{{ $document->updated_at?->format('F d, Y h:i A') ?? 'Not available' }}</dd>
-                </div>
-                @if ($document->sent_to || $document->sent_date)
-                    <div class="row">
-                        <dt>Sent</dt>
-                        <dd>
-                            {{ $document->sent_to ?: 'Destination not specified' }}
-                            @if ($document->sent_date)
-                                <br>{{ \Carbon\Carbon::parse($document->sent_date)->format('F d, Y') }}
-                            @endif
-                        </dd>
-                    </div>
-                @endif
-                @if ($document->returned_from || $document->date_returned)
-                    <div class="row">
-                        <dt>Returned</dt>
-                        <dd>
-                            {{ $document->returned_from ?: 'Source not specified' }}
-                            @if ($document->date_returned)
-                                <br>{{ \Carbon\Carbon::parse($document->date_returned)->format('F d, Y') }}
-                            @endif
-                        </dd>
-                    </div>
-                @endif
-                @if ($document->status === 'rejected' && $document->rejection_reason)
-                    <div class="row">
-                        <dt>Rejection Reason</dt>
-                        <dd>{{ $document->rejection_reason }}</dd>
-                    </div>
-                @endif
-            </dl>
-
             <p class="notice">
-                This QR page shows document status and details only. Uploaded files remain protected.
+                Sign in to your account or contact the Legal Affairs Office if you need assistance.
             </p>
         </section>
     </main>

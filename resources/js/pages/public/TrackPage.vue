@@ -43,7 +43,7 @@
         <div
             class="mb-6 w-full max-w-6xl overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-[0_10px_40px_rgba(0,0,0,0.08)]"
         >
-            <div v-if="!document" class="bg-[#121722] px-6 py-5 md:px-8 md:py-6">
+            <div class="bg-[#121722] px-6 py-5 md:px-8 md:py-6">
                 <h2 class="text-lg font-bold text-[#828cff] md:text-xl">
                     Track your Document
                 </h2>
@@ -53,8 +53,8 @@
                 </p>
             </div>
 
-            <div :class="document ? 'block' : 'grid gap-0 lg:grid-cols-[45%_55%] lg:divide-x lg:divide-gray-200'">
-                <div v-if="!document" class="p-6 md:p-8 lg:p-10">
+            <div class="grid gap-0 lg:grid-cols-[45%_55%] lg:divide-x lg:divide-gray-200">
+                <div class="p-6 md:p-8 lg:p-10">
                 <section class="mt-0">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-semibold text-[#174f78]">Scan QR</h3>
@@ -137,7 +137,7 @@
                                 </svg>
 
                                 <p v-if="qrVerified" class="mt-4 text-sm font-semibold text-green-700">
-                                    QR code verified. Tracking number selected.
+                                    QR code verified. Document selected.
                                 </p>
 
                                 <p v-else class="mt-4 text-sm font-semibold text-red-700">
@@ -206,7 +206,10 @@
                 </section>
             </div>
 
-                <section class="relative min-h-[24rem] border-t border-gray-200 bg-white lg:border-t-0">
+                <section
+                    class="relative border-t border-gray-200 bg-white lg:border-t-0"
+                    :class="{ 'min-h-[24rem]': !document }"
+                >
                     <div
                         v-if="!hasSearched || !document"
                         class="absolute inset-0 flex flex-col items-center justify-center text-center"
@@ -229,163 +232,17 @@
                         </p>
                     </div>
 
-                    <div v-else class="flex w-full flex-col gap-5 bg-[#f4f5f7] p-4 sm:p-6">
-                        <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="min-w-0">
-                                <h2 class="text-2xl font-bold tracking-tight text-gray-950 sm:text-3xl">
-                                    Track Your Document
-                                </h2>
-                                <p class="mt-1 truncate text-sm text-gray-500">
-                                    Tracking No. {{ document.tracking_number }}
-                                    <span class="mx-1" aria-hidden="true">&middot;</span>
-                                    {{ document.particulars || document.document_type || 'Document' }}
-                                </p>
-                            </div>
+                    <div v-else class="flex h-full w-full flex-col gap-4 bg-[#f4f5f7] p-6 md:p-8 lg:p-10">
+                        <span class="hidden h-5 lg:block" aria-hidden="true"></span>
 
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span
-                                    class="public-timeline-status-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold"
-                                    :style="{ '--status-color': currentStatus.color }"
-                                >
-                                    <span class="h-2 w-2 rounded-full bg-current" aria-hidden="true"></span>
-                                    {{ currentStatus.label }}
-                                </span>
-
-                                <button
-                                    type="button"
-                                    class="inline-flex h-10 items-center justify-center rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-600 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
-                                    @click="clearQrTracking"
-                                >
-                                    Track another
-                                </button>
-                            </div>
-                        </header>
-
-                        <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                            <div class="overflow-x-auto px-4 py-7 sm:px-6 sm:py-8">
-                                <ol class="public-document-progress" aria-label="Document progress">
-                                    <li
-                                        v-for="(stage, index) in trackerStages"
-                                        :key="stage.status"
-                                        class="public-document-stage"
-                                        :data-state="trackerStageState(index)"
-                                        :data-connector="trackerConnectorState(index)"
-                                        :style="{ '--stage-color': stage.color }"
-                                        :aria-current="trackerStageState(index) === 'current' ? 'step' : undefined"
-                                    >
-                                        <span class="public-document-stage-marker" aria-hidden="true">
-                                            <svg
-                                                v-if="trackerStageState(index) === 'complete'"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2.6"
-                                            >
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
-                                            </svg>
-                                            <span v-else-if="trackerStageState(index) === 'current'"></span>
-                                        </span>
-
-                                        <span class="mt-3 block text-sm font-semibold text-gray-900">
-                                            {{ stage.label }}
-                                        </span>
-
-                                        <span class="mt-1 block min-h-8 text-xs leading-4 text-gray-500">
-                                            <template v-if="stageUpdates[stage.status]">
-                                                {{ stageUpdates[stage.status].date }}
-                                                <span class="block">{{ stageUpdates[stage.status].time }}</span>
-                                            </template>
-                                            <template v-else>Awaiting update</template>
-                                        </span>
-                                    </li>
-                                </ol>
-                            </div>
-
-                            <div
-                                v-if="isRejected"
-                                class="mx-5 mb-5 flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 sm:mx-6 sm:mb-6"
-                            >
-                                <svg class="mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="9" />
-                                    <path stroke-linecap="round" d="M12 8v5M12 16.5h.01" />
-                                </svg>
-                                <div>
-                                    <p class="text-sm font-semibold">This document was rejected.</p>
-                                    <p class="mt-1 text-sm text-red-700">Review the latest history entry for more details.</p>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                            <div class="border-b border-gray-200 px-5 py-5 sm:px-6">
-                                <h2 class="text-lg font-bold text-gray-950">Document history</h2>
-                                <p class="mt-1 text-sm text-gray-500">
-                                    Latest updates from the Legal Affairs Office appear first.
-                                </p>
-                            </div>
-
-                            <div class="px-5 py-6 sm:px-6 sm:py-7">
-                                <div v-if="displayTimeline.length" class="space-y-0">
-                                    <article
-                                        v-for="(update, index) in displayTimeline"
-                                        :key="`${update.date}-${update.time}-${update.title}-${index}`"
-                                        class="relative flex gap-4 pb-7 last:pb-0"
-                                    >
-                                        <span
-                                            v-if="index < displayTimeline.length - 1"
-                                            class="absolute bottom-0 left-[0.6875rem] top-6 w-px bg-gray-200"
-                                            aria-hidden="true"
-                                        ></span>
-
-                                        <span
-                                            class="client-status-timeline-dot relative z-10 mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-white"
-                                            :style="{ '--timeline-color': timelineColor(update) }"
-                                            aria-hidden="true"
-                                        >
-                                            <span v-if="index === 0" class="h-2 w-2 rounded-full bg-current"></span>
-                                            <svg
-                                                v-else
-                                                class="h-3 w-3"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2.6"
-                                            >
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
-                                            </svg>
-                                        </span>
-
-                                        <div class="min-w-0 flex-1">
-                                            <div class="flex flex-wrap items-center gap-2">
-                                                <span
-                                                    class="text-xs font-semibold uppercase tracking-wide"
-                                                    :style="{ color: timelineColor(update) }"
-                                                >
-                                                    {{ timelineStatusLabel(update) }}
-                                                </span>
-
-                                                <span
-                                                    v-if="index === 0"
-                                                    class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700"
-                                                >
-                                                    Latest
-                                                </span>
-                                            </div>
-
-                                            <h3 class="mt-1 text-sm font-bold text-gray-950 sm:text-base">
-                                                {{ update.title }}
-                                            </h3>
-                                            <p class="mt-1 text-sm leading-6 text-gray-600">
-                                                {{ update.description }}
-                                            </p>
-                                            <p class="mt-1.5 text-xs font-medium text-gray-500">
-                                                {{ update.date }} &middot; {{ update.time }}
-                                            </p>
-                                        </div>
-                                    </article>
-                                </div>
-
-                                <p v-else class="text-sm text-gray-500">No status history is available yet.</p>
+                        <section
+                            class="public-status-card overflow-hidden rounded-2xl border shadow-sm"
+                            :style="{ '--status-color': currentStatus.color }"
+                        >
+                            <div class="px-5 py-7 sm:px-6 sm:py-8">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">General status</p>
+                                <h3 class="public-status-card-title mt-2 text-xl font-bold">{{ currentStatus.label }}</h3>
+                                <p class="mt-2 text-sm leading-6 text-gray-700">{{ currentStatus.description }}</p>
                             </div>
                         </section>
                     </div>
@@ -402,93 +259,34 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 const hasSearched = ref(false)
 const document = ref(null)
 
-// The public API returns the history from oldest to newest, while the client
-// timeline presents the latest update first.
-const displayTimeline = computed(() => [...(document.value?.timeline ?? [])].reverse())
-
-const trackerStages = [
-    { status: 'pending', label: 'Pending', color: '#d97706' },
-    { status: 'in_progress', label: 'In Progress', color: '#2563eb' },
-    { status: 'outgoing', label: 'Outgoing', color: '#7c3aed' },
-    { status: 'returned', label: 'Returned', color: '#ea580c' },
-    { status: 'completed', label: 'Completed', color: '#16a34a' },
-]
-
 const statusMetaFor = (status) => ({
-    pending: { label: 'Pending', color: '#d97706' },
-    in_progress: { label: 'In Progress', color: '#2563eb' },
-    outgoing: { label: 'Outgoing', color: '#7c3aed' },
-    returned: { label: 'Returned', color: '#ea580c' },
-    completed: { label: 'Completed', color: '#16a34a' },
-    rejected: { label: 'Rejected', color: '#dc2626' },
-    archived: { label: 'Archived', color: '#64748b' },
-    action: { label: 'Action Taken', color: '#6366f1' },
+    pending: {
+        label: 'Pending',
+        color: '#d97706',
+        description: 'The document was received and is waiting for review.',
+    },
+    in_progress: {
+        label: 'In Progress',
+        color: '#2563eb',
+        description: 'The document is being processed by the Legal Affairs Office.',
+    },
+    completed: {
+        label: 'For Release',
+        color: '#16a34a',
+        description: 'The document is ready for release.',
+    },
+    rejected: {
+        label: 'Rejected',
+        color: '#dc2626',
+        description: 'The document could not be processed. Please sign in or contact the Legal Affairs Office for guidance.',
+    },
 }[status] ?? {
-    label: String(status ?? 'Update')
-        .replaceAll('_', ' ')
-        .replace(/\b\w/g, (character) => character.toUpperCase()),
-    color: '#64748b',
+    label: 'In Progress',
+    color: '#2563eb',
+    description: 'The document is being processed by the Legal Affairs Office.',
 })
 
-const currentStageIndex = computed(() => ({
-    pending: 0,
-    in_progress: 1,
-    outgoing: 2,
-    returned: 3,
-    completed: 4,
-    archived: 4,
-}[document.value?.status] ?? 0))
-
-const isRejected = computed(() => document.value?.status === 'rejected')
 const currentStatus = computed(() => statusMetaFor(document.value?.status))
-
-const stageUpdates = computed(() => {
-    const updates = {}
-
-    displayTimeline.value.forEach((update) => {
-        let status = update.status
-
-        if (String(update.title ?? '').startsWith('Returned')) {
-            status = 'returned'
-        } else if (status === 'archived') {
-            status = 'completed'
-        }
-
-        if (trackerStages.some((stage) => stage.status === status) && !updates[status]) {
-            updates[status] = update
-        }
-    })
-
-    return updates
-})
-
-const trackerStageState = (index) => {
-    if (isRejected.value) {
-        return 'upcoming'
-    }
-
-    if (index === currentStageIndex.value) {
-        return 'current'
-    }
-
-    return index < currentStageIndex.value ? 'complete' : 'upcoming'
-}
-
-const trackerConnectorState = (index) => (
-    !isRejected.value && index < currentStageIndex.value ? 'complete' : 'upcoming'
-)
-
-const timelineColor = (update) => (
-    String(update?.title ?? '').startsWith('Returned')
-        ? '#ea580c'
-        : (update?.color || statusMetaFor(update?.status).color)
-)
-
-const timelineStatusLabel = (update) => (
-    String(update?.title ?? '').startsWith('Returned')
-        ? 'Returned'
-        : statusMetaFor(update?.status).label
-)
 
 const qrActionState = computed(() => {
     if (qrMessage.value || scannerError.value) {
@@ -1039,160 +837,16 @@ const startScanner = async () => {
 
 onBeforeUnmount(stopScanner)
 
-
-/*
-|--------------------------------------------------------------------------
-| Format Status
-|--------------------------------------------------------------------------
-*/
-
-const formatStatus = (status) => {
-
-    const labels = {
-
-        pending: 'Pending',
-
-        in_progress: 'In Progress',
-
-        completed: 'Completed',
-
-        rejected: 'Rejected',
-
-        outgoing: 'Outgoing',
-
-        returned: 'Returned',
-
-        archived: 'Archived',
-    }
-
-    return labels[status]
-        ?? String(status ?? '')
-            .replaceAll('_', ' ')
-            .replace(
-                /\b\w/g,
-                character =>
-                    character.toUpperCase()
-            )
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| Status Colors
-|--------------------------------------------------------------------------
-*/
-
-const statusClass = (status) => {
-
-    const classes = {
-
-        pending:
-            'border-yellow-400 bg-yellow-100 text-yellow-800',
-
-        in_progress:
-            'border-blue-400 bg-blue-100 text-blue-800',
-
-        completed:
-            'border-green-500 bg-green-100 text-green-800',
-
-        rejected:
-            'border-red-400 bg-red-100 text-red-800',
-
-        outgoing:
-            'border-purple-400 bg-purple-100 text-purple-800',
-
-        returned:
-            'border-orange-400 bg-orange-100 text-orange-800',
-
-        archived:
-            'border-gray-400 bg-gray-100 text-gray-700',
-    }
-
-    return classes[status]
-        ?? 'border-gray-300 bg-gray-100 text-gray-700'
-}
-
 </script>
 
 <style scoped>
-.client-status-timeline-dot {
-    border: 1px solid color-mix(in srgb, var(--timeline-color) 28%, transparent);
-    background-color: color-mix(in srgb, var(--timeline-color) 16%, white);
-    color: var(--timeline-color);
-}
-
-.public-timeline-status-pill {
-    border: 1px solid color-mix(in srgb, var(--status-color) 32%, transparent);
-    background-color: color-mix(in srgb, var(--status-color) 11%, white);
-    color: var(--status-color);
-}
-
-.public-document-progress {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(8.5rem, 1fr));
-    min-width: 48rem;
-}
-
-.public-document-stage {
-    position: relative;
-    padding-inline: 0.75rem;
-    text-align: center;
-}
-
-.public-document-stage:not(:last-child)::after {
-    position: absolute;
-    z-index: 0;
-    top: 1rem;
-    left: calc(50% + 1.25rem);
-    width: calc(100% - 2.5rem);
-    height: 0.1875rem;
-    border-radius: 9999px;
-    background-color: #dbe2ea;
-    content: '';
-}
-
-.public-document-stage[data-connector='complete']::after {
-    background-color: #6366f1;
-}
-
-.public-document-stage-marker {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    width: 2.125rem;
-    height: 2.125rem;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid #cbd5e1;
-    border-radius: 9999px;
+.public-status-card {
+    border-color: var(--status-color);
     background-color: #ffffff;
-    color: #ffffff;
 }
 
-.public-document-stage-marker svg {
-    width: 1rem;
-    height: 1rem;
-}
-
-.public-document-stage[data-state='complete'] .public-document-stage-marker {
-    border-color: #6366f1;
-    background-color: #6366f1;
-}
-
-.public-document-stage[data-state='current'] .public-document-stage-marker {
-    border: 3px solid var(--stage-color);
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--stage-color) 15%, transparent);
-}
-
-.public-document-stage[data-state='current'] .public-document-stage-marker > span {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 9999px;
-    background-color: var(--stage-color);
-}
-
-.public-document-stage[data-state='current'] > span:nth-of-type(2) {
-    color: var(--stage-color);
+.public-status-card-title {
+    color: var(--status-color);
 }
 
 #public-tracking-number:-webkit-autofill,

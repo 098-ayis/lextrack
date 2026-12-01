@@ -72,7 +72,7 @@
             </div>
         </a>
 
-        <!-- Completed -->
+        <!-- For Release -->
         <a
             href="{{ \App\Filament\Client\Pages\Documents::getUrl(['tab' => 'completed']) }}"
             class="block rounded-lg transition hover:-translate-y-0.5 hover:shadow-md"
@@ -86,7 +86,7 @@
                 class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500
                        dark:text-gray-400"
             >
-                Completed
+                For Release
             </h3>
 
             <p

@@ -20,7 +20,7 @@ class DocumentStats extends StatsOverviewWidget
             )->url(Document::getUrl(['section' => 'incoming'])),
             Stat::make('Pending Documents', DocumentModel::where('status', 'pending')->count())
                 ->url(Document::getUrl(['section' => 'pending'])),
-            Stat::make('Completed Documents', DocumentModel::where('status', 'completed')->count())
+            Stat::make('For Release Documents', DocumentModel::where('status', 'completed')->count())
                 ->url(Document::getUrl(['section' => 'completed'])),
         ];
     }

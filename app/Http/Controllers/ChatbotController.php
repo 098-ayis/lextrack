@@ -1708,8 +1708,14 @@ class ChatbotController extends Controller
     ): string {
         $counts ??= $documents->documentCountsByStatus($user);
         $count = $status === null ? array_sum($counts) : ($counts[$status] ?? 0);
+        $statusLabel = match ($status) {
+            'in_progress' => 'In Progress',
+            'completed' => 'For Release',
+            null => null,
+            default => ucfirst((string) $status),
+        };
         $label = $this->countLabel(
-            $status === null ? 'documents' : (($status === 'in_progress' ? 'In Progress' : ucfirst($status)) . ' documents'),
+            $statusLabel === null ? 'documents' : $statusLabel.' documents',
             $count,
         );
 
@@ -2485,6 +2491,7 @@ class ChatbotController extends Controller
 
         $statusLabel = $status === null ? null : match ($status) {
             'in_progress' => 'In Progress',
+            'completed' => 'For Release',
             default => ucfirst($status),
         };
         $plural = $count === 1 ? 'document' : 'documents';
@@ -2611,7 +2618,7 @@ class ChatbotController extends Controller
             'in_progress' => 'In Progress',
             'pending' => 'Pending',
             'outgoing' => 'Outgoing',
-            'completed' => 'Completed',
+            'completed' => 'For Release',
             'returned' => 'Returned',
             'rejected' => 'Rejected',
             'archived' => 'Archived',
@@ -2727,7 +2734,7 @@ class ChatbotController extends Controller
             'in_progress' => 'In Progress',
             'pending' => 'Pending',
             'outgoing' => 'Outgoing',
-            'completed' => 'Completed',
+            'completed' => 'For Release',
             'returned' => 'Returned',
             'rejected' => 'Rejected',
             'archived' => 'Archived',

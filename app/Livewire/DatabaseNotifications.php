@@ -8,15 +8,19 @@ use App\Models\User;
 use App\Notifications\AdminDocumentRequestSubmittedNotification;
 use App\Notifications\AdminDocumentSubmittedNotification;
 use App\Notifications\CalendarEventReminder;
+use App\Notifications\DocumentAcceptedNotification;
+use App\Notifications\DocumentCompletedNotification;
 use App\Notifications\DocumentDeadlineReminder;
+use App\Notifications\DocumentRejectedNotification;
 use App\Support\RoleSecurity;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Str;
-use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 
 class DatabaseNotifications extends \Filament\Livewire\DatabaseNotifications
@@ -28,6 +32,12 @@ class DatabaseNotifications extends \Filament\Livewire\DatabaseNotifications
         AdminDocumentSubmittedNotification::class,
         CalendarEventReminder::class,
         DocumentDeadlineReminder::class,
+    ];
+
+    private const CLIENT_DOCUMENT_NOTIFICATION_TYPES = [
+        DocumentAcceptedNotification::class,
+        DocumentCompletedNotification::class,
+        DocumentRejectedNotification::class,
     ];
 
     #[On('notificationClosed')]
@@ -117,12 +127,33 @@ class DatabaseNotifications extends \Filament\Livewire\DatabaseNotifications
 
     public function getNotification(DatabaseNotification $notification): Notification
     {
-        return ClickableDatabaseNotification::fromDatabase($notification)
+        $renderedNotification = ClickableDatabaseNotification::fromDatabase($notification)
             ->actions([])
             ->icon($this->getNotificationIcon($notification))
             ->iconColor($this->getNotificationIconColor($notification))
             ->redirectUrl($this->getRedirectUrl($notification))
             ->date($this->formatNotificationDate($notification->getAttributeValue('created_at')));
+
+        if (
+            Filament::getCurrentPanel()?->getId() === 'client'
+            && in_array($notification->type, self::CLIENT_DOCUMENT_NOTIFICATION_TYPES, true)
+        ) {
+            $document = Document::query()
+                ->where('user_id', $this->getUser()?->getKey())
+                ->find(data_get($notification->data, 'document_id'));
+
+            $renderedNotification->title(
+                $document?->clientFacingLabel() ?? 'Document',
+            );
+
+            if ($notification->type === DocumentCompletedNotification::class) {
+                $renderedNotification->body(
+                    'Your document is ready for release from the Legal Office.',
+                );
+            }
+        }
+
+        return $renderedNotification;
     }
 
     private function getNotificationIcon(DatabaseNotification $notification): string
@@ -223,8 +254,8 @@ class DatabaseNotifications extends \Filament\Livewire\DatabaseNotifications
             ], true) ? $tab : 'all';
 
             return url(
-                '/client/documents?tab=' . $tab .
-                '&document=' . $publicId
+                '/client/documents?tab='.$tab.
+                '&document='.$publicId
             );
         }
 
@@ -251,8 +282,8 @@ class DatabaseNotifications extends \Filament\Livewire\DatabaseNotifications
             ], true) ? $section : 'pending';
 
             return url(
-                '/admin/incoming?section=' . $section .
-                '&document=' . $publicId
+                '/admin/incoming?section='.$section.
+                '&document='.$publicId
             );
         }
 

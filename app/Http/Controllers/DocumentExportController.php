@@ -63,7 +63,7 @@ class DocumentExportController extends Controller
                 ->latest('document_id')
                 ->get();
 
-            $sectionLabel = ucfirst($section);
+            $sectionLabel = $section === 'completed' ? 'For Release' : ucfirst($section);
             $xlsx = $this->buildSpreadsheet($documents, $sectionLabel);
         } catch (Throwable $exception) {
             Log::error('Document export failed.', [
@@ -104,7 +104,7 @@ class DocumentExportController extends Controller
         $rows = collect();
         foreach ($documents as $index => $document) {
             $type = $document->document_type_label ?? 'Unknown';
-            $status = ucwords(str_replace('_', ' ', (string) $document->status));
+            $status = $document->statusLabel();
             $action = $document->action_type_label ?? '—';
 
             $rows->push([

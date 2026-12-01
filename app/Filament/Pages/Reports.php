@@ -46,7 +46,7 @@ class Reports extends Page
 
     public const STATUSES = [
         'pending' => 'Pending', 'in_progress' => 'Incoming', 'outgoing' => 'Outgoing',
-        'completed' => 'Completed', 'rejected' => 'Rejected', 'archived' => 'Archived',
+        'completed' => 'For Release', 'rejected' => 'Rejected', 'archived' => 'Archived',
     ];
 
     public function mount(): void

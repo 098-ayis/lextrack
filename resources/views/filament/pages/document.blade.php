@@ -76,7 +76,7 @@
                 'pending' => 'Pending',
                 'incoming' => 'Incoming',
                 'outgoing' => 'Outgoing',
-                'completed' => 'Completed',
+                'completed' => 'For Release',
                 'rejected' => 'Rejected',
             ] as $section => $label)
                 <button

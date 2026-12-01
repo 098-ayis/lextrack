@@ -2,16 +2,16 @@
 
 namespace App\Filament\Client\Widgets;
 
-use App\Filament\Client\Pages\ViewDocument;
 use App\Models\Document;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class DashboardDocumentTable extends Widget
 {
     protected static ?int $sort = 2;
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected string $view = 'filament.client.widgets.dashboard-document-table';
 
@@ -36,7 +36,7 @@ class DashboardDocumentTable extends Widget
         $this->documentStatus = '';
     }
 
-    public function getDocuments(): \Illuminate\Support\Collection
+    public function getDocuments(): Collection
     {
         return $this->documentsQuery()
             ->with([
@@ -111,7 +111,7 @@ class DashboardDocumentTable extends Widget
 
                     $query->where(function (Builder $query) use ($search): void {
                         $query
-                            ->where('particulars', 'like', "%{$search}%")
+                            ->where('description', 'like', "%{$search}%")
                             ->orWhere('office_unit', 'like', "%{$search}%")
                             ->orWhere('lao_number', 'like', "%{$search}%");
                     });

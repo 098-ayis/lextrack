@@ -4,10 +4,12 @@ namespace App\Filament\Client\Pages;
 
 use App\Models\Conversation;
 use App\Models\Document;
+use App\Models\DocumentRequest;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\MessageReaction;
 use App\Models\User;
+use App\Services\MessageRateLimiter;
 use App\Services\SystemSettingService;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
@@ -118,7 +120,7 @@ class Messages extends Page
     {
         return $this->normalizeSearch(implode(' ', [
             $conversation->document?->lao_number,
-            $conversation->document?->particulars,
+            $conversation->document?->description,
             $conversation->document?->document_name,
             $conversation->documentRequest?->purpose,
             $conversation->documentRequest?->purpose_details,
@@ -134,6 +136,7 @@ class Messages extends Page
             mb_strtolower((string) $value)
         ) ?? '';
     }
+
     /**
      * Open/create the conversation belonging to a document.
      */
@@ -153,7 +156,7 @@ class Messages extends Page
 
     public function openRequestConversation(int $requestId): void
     {
-        $request = \App\Models\DocumentRequest::query()
+        $request = DocumentRequest::query()
             ->where('user_id', auth()->id())
             ->findOrFail($requestId);
 
@@ -462,6 +465,17 @@ class Messages extends Page
             abort_unless($replyToMessageId, 404);
         }
 
+        $retryAfterSeconds = app(MessageRateLimiter::class)->consume((int) auth()->id());
+
+        if ($retryAfterSeconds !== null) {
+            $this->addError(
+                'newMessage',
+                "Too many messages sent. Try again in {$retryAfterSeconds} seconds."
+            );
+
+            return;
+        }
+
         $message = Message::create([
             'conversation_id' => $conversation->id,
             'sender_id' => auth()->id(),
@@ -676,7 +690,7 @@ class Messages extends Page
             return;
         }
 
-        $document = \App\Models\Document::query()
+        $document = Document::query()
             ->where('public_id', $documentPublicId)
             ->where('user_id', auth()->id())
             ->firstOrFail();

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Document;
+use App\Services\DocumentQrToken;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RyanChandler\LaravelCloudflareTurnstile\Facades\Turnstile;
-use App\Models\Document;
-use App\Services\DocumentQrToken;
 use Tests\TestCase;
 
 class DocumentQrCodeTest extends TestCase
@@ -91,12 +91,16 @@ class DocumentQrCodeTest extends TestCase
             'qr_token' => DocumentQrToken::encode($document),
             'cf-turnstile-response' => Turnstile::dummy(),
         ])->assertOk()
-            ->assertJsonPath('document.tracking_number', 'LAO-26-001')
-            ->assertJsonPath('document.timeline.0.title', 'Pending')
-            ->assertJsonPath('document.timeline.1.title', 'Sent to Office of the President')
-            ->assertJsonPath('document.timeline.1.description', 'Your document was sent to Office of the President.')
-            ->assertJsonPath('document.timeline.2.title', 'Returned from Office of the President')
-            ->assertJsonPath('document.timeline.2.description', 'Your document was returned from Office of the President.');
+            ->assertJsonMissingPath('document.tracking_number')
+            ->assertJsonPath('document.status', 'in_progress')
+            ->assertJsonPath('document.status_label', 'In Progress')
+            ->assertJsonMissingPath('document.particulars')
+            ->assertJsonMissingPath('document.document_type')
+            ->assertJsonMissingPath('document.date_submitted')
+            ->assertJsonMissingPath('document.timeline')
+            ->assertDontSee('Test document')
+            ->assertDontSee('Office of the President')
+            ->assertDontSee('Document moved to outgoing');
     }
 
     public function test_valid_turnstile_token_and_invalid_qr_image_payload_use_existing_validation(): void

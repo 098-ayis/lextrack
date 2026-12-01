@@ -1459,7 +1459,7 @@ class ChatbotRoutingTest extends TestCase
         $this->postJson('/chatbot/message', ['message' => 'What are my completed docs?'])
             ->assertOk()
             ->assertExactJson([
-                'reply' => 'I found no documents currently marked as Completed.',
+                'reply' => 'I found no documents currently marked as For Release.',
             ])
             ->assertDontSee('Rejected One')
             ->assertDontSee('Pending One');
@@ -2051,7 +2051,7 @@ class ChatbotRoutingTest extends TestCase
             'LAO-26-101' => 'Document LAO-26-101 is Pending.',
             'LAO-26-102' => 'Document LAO-26-102 is In Progress. Assigned action type: Review.',
             'LAO-26-103' => 'Document LAO-26-103 is Outgoing. Recorded destination: Records Office. Date sent: September 10, 2026.',
-            'LAO-26-104' => 'Document LAO-26-104 is Completed.',
+            'LAO-26-104' => 'Document LAO-26-104 is For Release.',
             'LAO-26-105' => 'Document LAO-26-105 is Rejected. Please view its authorized rejection reason in the Documents page.',
             'LAO-26-106' => 'Document LAO-26-106 is Archived — Retained for Records.',
         ];
@@ -2560,7 +2560,7 @@ class ChatbotRoutingTest extends TestCase
             ->assertSee('LAO-26-402')
             ->assertSee('Outgoing')
             ->assertSee('LAO-26-401')
-            ->assertSee('Completed')
+            ->assertSee('For Release')
             ->assertDontSee('LAO-26-999')
             ->assertDontSee('Rejected');
 
@@ -2569,7 +2569,7 @@ class ChatbotRoutingTest extends TestCase
             ->assertSee('LAO-26-402')
             ->assertSee('Outgoing')
             ->assertSee('LAO-26-401')
-            ->assertSee('Completed')
+            ->assertSee('For Release')
             ->assertDontSee('LAO-26-999');
 
         $this->postJson('/chatbot/message', [
@@ -2577,7 +2577,7 @@ class ChatbotRoutingTest extends TestCase
         ])
             ->assertOk()
             ->assertSee('LAO-26-401')
-            ->assertSee('Completed')
+            ->assertSee('For Release')
             ->assertSee('LAO-26-402')
             ->assertSee('Outgoing')
             ->assertDontSee('PRIVATE');
@@ -2587,7 +2587,7 @@ class ChatbotRoutingTest extends TestCase
         ])
             ->assertOk()
             ->assertSee('LAO-26-401')
-            ->assertSee('Completed')
+            ->assertSee('For Release')
             ->assertSee('LAO-26-402')
             ->assertSee('Outgoing');
 
@@ -3056,7 +3056,7 @@ class ChatbotRoutingTest extends TestCase
             'message' => 'completed na ba clearance ko at kailan sya nacompltet?',
         ])
             ->assertOk()
-            ->assertSee('Completed')
+            ->assertSee('For Release')
             ->assertSee('Completion date: ' . $completedAt->format('F j, Y g:i A'))
             ->assertDontSee('500');
     }
@@ -3199,7 +3199,7 @@ class ChatbotRoutingTest extends TestCase
             ->assertSee('Status: Pending')
             ->assertSee('Document name: Student Organization Contract')
             ->assertSee('Document type: Contract')
-            ->assertSee('Status: Completed')
+            ->assertSee('Status: For Release')
             ->assertSee('LAO number: LAO-26-701')
             ->assertSee('LAO number: LAO-26-702')
             ->assertDontSee('Unrelated Document');
@@ -3852,7 +3852,7 @@ class ChatbotRoutingTest extends TestCase
             ->assertSee('Status: Pending')
             ->assertSee('Status: For Release')
             ->assertSee('Status: Ready for Pickup')
-            ->assertSee('Status: Completed')
+            ->assertSee('Status: For Release')
             ->assertSee('Status: Rejected')
             ->assertSee('Rejection reason: The form was incomplete.')
             ->assertDontSee('OTHER CLIENT SECRET');
@@ -4539,7 +4539,7 @@ class ChatbotRoutingTest extends TestCase
         $this->postJson('/chatbot/message', ['message' => '4'])
             ->assertOk()
             ->assertSee('Fourth Document')
-            ->assertSee('Completed')
+            ->assertSee('For Release')
             ->assertDontSee('Here are your 4 submitted documents:');
 
         $this->postJson('/chatbot/message', ['message' => 'list of my documents'])

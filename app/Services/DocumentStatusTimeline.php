@@ -2,44 +2,33 @@
 
 namespace App\Services;
 
-use App\Models\ActionType;
 use App\Models\ActivityLog;
 use App\Models\Document;
 use App\Models\DocumentRequest;
+use Carbon\Carbon;
 
 class DocumentStatusTimeline
 {
     /**
-     * Build the public-facing status history from the document's activity logs.
+     * Build a client-facing status history with office routing but without
+     * assigned actions, staff notes, or other internal workflow data.
      *
      * @return array<int, array{status: string, title: string, description: string, time: string, date: string, color: string}>
      */
-    public function build(Document $document, bool $includeClientRevisions = false): array
+    public function build(Document $document): array
     {
         $timeline = [
             $this->timelineEntry(
                 'pending',
                 'Pending',
-                'Your document was submitted and is waiting for review.',
+                'Your document was received and is waiting for review.',
                 $document->created_at,
             ),
         ];
 
-        $events = $document->activityLogs->collect();
-
-        if ($includeClientRevisions) {
-            $revisionMessages = $document->conversation?->messages
-                ->filter(fn ($message): bool => (int) $message->sender_id === (int) $document->user_id
-                    && (str_starts_with($message->body, 'A revised document was uploaded as version ')
-                        || str_starts_with($message->body, 'Revised documents were uploaded as versions ')))
-                ->map(fn ($message): object => (object) [
-                    'action_type' => 'client_revision_submitted',
-                    'action_details' => $message->body,
-                    'created_at' => $message->created_at,
-                ]) ?? collect();
-
-            $events = $events->concat($revisionMessages)->sortBy('created_at')->values();
-        }
+        $events = $document->relationLoaded('activityLogs')
+            ? $document->activityLogs->sortBy('created_at')->values()
+            : collect();
 
         foreach ($events as $log) {
             $entry = $this->timelineEntryFromActivity($log, $document);
@@ -48,50 +37,39 @@ class DocumentStatusTimeline
                 continue;
             }
 
-            $isAcceptedEvent = str_contains(
-                strtolower(trim((string) $log->action_type)),
-                'accepted',
-            );
-
             $lastEntry = $timeline[array_key_last($timeline)] ?? null;
 
-            if (
-                $lastEntry
-                && $log->action_type !== 'client_revision_submitted'
+            if ($lastEntry
                 && $lastEntry['status'] === $entry['status']
-                && $lastEntry['title'] === $entry['title']
-            ) {
+                && $lastEntry['title'] === $entry['title']) {
                 $timeline[array_key_last($timeline)] = $entry;
-            } else {
-                $timeline[] = $entry;
+
+                continue;
             }
 
-            if ($isAcceptedEvent && filled($document->action_type_label)) {
-                $actionType = trim((string) $document->action_type_label);
-
-                $timeline[] = $this->timelineEntry(
-                    'action',
-                    'Action Taken: ' . $actionType,
-                    'The assigned action is ' . $actionType . '.',
-                    $log->created_at ?? $document->updated_at ?? $document->created_at,
-                    $this->actionTypeColor($actionType),
-                );
-            }
+            $timeline[] = $entry;
         }
 
+        $status = app(ClientDocumentStatus::class)->forClient($document);
         $lastEntry = $timeline[array_key_last($timeline)] ?? null;
 
-        if (
-            $document->status !== 'pending'
-            && ($lastEntry === null || $lastEntry['status'] !== $document->status)
-        ) {
-            $timeline[] = $this->fallbackStatusEntry($document);
+        $routingLabelChanged = in_array($status['status'], ['outgoing', 'returned'], true)
+            && ($lastEntry['title'] ?? null) !== $status['label'];
+
+        if ($status['status'] !== 'pending'
+            && ($lastEntry === null
+                || $lastEntry['status'] !== $status['status']
+                || $routingLabelChanged)) {
+            $timeline[] = $this->timelineEntry(
+                $status['status'],
+                $status['label'],
+                $status['description'],
+                $document->updated_at ?? $document->created_at,
+                $status['color'],
+            );
         }
 
-        return array_values(array_filter(
-            $timeline,
-            fn (array $entry): bool => $entry['title'] !== 'In Progress',
-        ));
+        return $timeline;
     }
 
     /**
@@ -238,7 +216,7 @@ class DocumentStatusTimeline
             ),
             'soft_copy_uploaded' => $this->timelineEntry(
                 'completed',
-                'Document Completed',
+                'For Release',
                 'The requested document was uploaded and is ready for you.',
                 $timestamp,
             ),
@@ -293,8 +271,8 @@ class DocumentStatusTimeline
                 )
                 : $this->timelineEntry(
                     'completed',
-                    'Document Completed',
-                    'Your requested document has been completed.',
+                    'For Release',
+                    'Your requested document is ready for release.',
                     $timestamp,
                 ),
             'rejected' => $this->timelineEntry(
@@ -306,7 +284,7 @@ class DocumentStatusTimeline
             default => $this->timelineEntry(
                 $status,
                 $this->requestStatusLabel($status),
-                'The request status was updated to ' . $this->requestStatusLabel($status) . '.',
+                'The request status was updated to '.$this->requestStatusLabel($status).'.',
                 $timestamp,
             ),
         };
@@ -330,16 +308,16 @@ class DocumentStatusTimeline
         if ($pickupAt) {
             try {
                 $pickup = $pickupAt instanceof \DateTimeInterface
-                    ? \Carbon\Carbon::instance($pickupAt)
-                    : \Carbon\Carbon::parse((string) $pickupAt);
+                    ? Carbon::instance($pickupAt)
+                    : Carbon::parse((string) $pickupAt);
 
-                return $prefix . ' ' . $pickup->format('M d, Y \a\t g:i A') . '.';
+                return $prefix.' '.$pickup->format('M d, Y \a\t g:i A').'.';
             } catch (\Throwable) {
                 // Fall through to the generic activity description.
             }
         }
 
-        return $details !== '' ? $details : rtrim($prefix, '.') . '.';
+        return $details !== '' ? $details : rtrim($prefix, '.').'.';
     }
 
     private function isDateTimeValue(mixed $value): bool
@@ -353,7 +331,7 @@ class DocumentStatusTimeline
         }
 
         try {
-            \Carbon\Carbon::parse($value);
+            Carbon::parse($value);
 
             return true;
         } catch (\Throwable) {
@@ -367,7 +345,7 @@ class DocumentStatusTimeline
         $reason = trim((string) $request->rejection_reason);
 
         if ($reason !== '') {
-            return $description . ' Reason: ' . $reason;
+            return $description.' Reason: '.$reason;
         }
 
         return $details !== '' ? $details : $description;
@@ -378,7 +356,7 @@ class DocumentStatusTimeline
         return match ($status) {
             'for_release' => 'Accepted',
             'ready_for_pickup' => 'Ready for Pickup',
-            'completed' => 'Completed',
+            'completed' => 'For Release',
             'rejected' => 'Rejected',
             default => ucfirst(str_replace('_', ' ', $status)),
         };
@@ -419,7 +397,7 @@ class DocumentStatusTimeline
             return $this->timelineEntry(
                 'in_progress',
                 'Accepted',
-                'Your document was accepted and moved to Incoming.',
+                'Your document was accepted and is being processed.',
                 $timestamp,
             );
         }
@@ -435,8 +413,8 @@ class DocumentStatusTimeline
 
             return $this->timelineEntry(
                 'outgoing',
-                'Sent to ' . $sentTo,
-                'Your document was sent to ' . $sentTo . '.',
+                'Sent to '.$sentTo,
+                'Your document was sent to '.$sentTo.'.',
                 $timestamp,
             );
         }
@@ -444,29 +422,24 @@ class DocumentStatusTimeline
         if ($action === 'document returned') {
             if (filled($document->returned_from)) {
                 return $this->returnedFromEntry(
-                    $document,
                     $timestamp,
                     (string) $document->returned_from,
                 );
             }
 
-            $destination = str_contains(strtolower($details), 'outgoing')
-                ? 'Outgoing'
-                : 'Incoming';
-
             return $this->timelineEntry(
-                $destination === 'Outgoing' ? 'outgoing' : 'in_progress',
-                'Returned to ' . $destination,
-                'Your document was returned to the ' . strtolower($destination) . ' section.',
+                'returned',
+                'Returned',
+                'Your document was returned to the Legal Affairs Office.',
                 $timestamp,
             );
         }
 
         if ($action === 'document returned from archive') {
             return $this->timelineEntry(
-                'completed',
-                'Completed',
-                'Your document was returned from the archive.',
+                'in_progress',
+                'In Progress',
+                'Your document is being processed by the Legal Affairs Office.',
                 $timestamp,
             );
         }
@@ -474,37 +447,26 @@ class DocumentStatusTimeline
         if ($action === 'document completed') {
             return $this->timelineEntry(
                 'completed',
-                'Completed',
-                'Your document has been completed by the Legal Affairs Office.',
+                'For Release',
+                'Your document is ready for release.',
                 $timestamp,
             );
         }
 
         if (str_contains($action, 'rejected')) {
-            $reason = preg_replace(
-                '/^Rejected (?:the )?(?:revised )?document:\s*/i',
-                '',
-                $details,
-            );
-            $description = 'Your document was rejected.';
-
-            if ($reason !== $details && trim((string) $reason) !== '') {
-                $description .= ' Reason: ' . trim((string) $reason);
-            }
-
             return $this->timelineEntry(
                 'rejected',
                 'Rejected',
-                $description,
+                'Your document could not be processed. Please check your messages or contact the Legal Affairs Office for guidance.',
                 $timestamp,
             );
         }
 
         if ($action === 'document archived') {
             return $this->timelineEntry(
-                'archived',
-                'Archived',
-                'Your document was archived.',
+                'completed',
+                'For Release',
+                'Your document is ready for release.',
                 $timestamp,
             );
         }
@@ -520,24 +482,8 @@ class DocumentStatusTimeline
                 && ($new['returned_from'] ?? null) !== ($old['returned_from'] ?? null)
             ) {
                 return $this->returnedFromEntry(
-                    $document,
                     $timestamp,
                     (string) $new['returned_from'],
-                );
-            }
-
-            if (
-                filled($new['action_type'] ?? null)
-                && ($new['action_type'] ?? null) !== ($old['action_type'] ?? null)
-            ) {
-                $actionType = trim((string) $new['action_type']);
-
-                return $this->timelineEntry(
-                    'action',
-                    'Action Taken: ' . $actionType,
-                    'The action taken was changed to ' . $actionType . '.',
-                    $timestamp,
-                    $this->actionTypeColor($actionType),
                 );
             }
 
@@ -549,8 +495,8 @@ class DocumentStatusTimeline
 
                 return $this->timelineEntry(
                     'outgoing',
-                    'Sent to ' . $sentTo,
-                    'Your document was sent to ' . $sentTo . '.',
+                    'Sent to '.$sentTo,
+                    'Your document was sent to '.$sentTo.'.',
                     $timestamp,
                 );
             }
@@ -559,14 +505,14 @@ class DocumentStatusTimeline
                 filled($new['status'] ?? null)
                 && ($new['status'] ?? null) !== ($old['status'] ?? null)
             ) {
-                $status = (string) $new['status'];
-                $label = $this->statusLabelFor($status);
+                $status = app(ClientDocumentStatus::class)->for((string) $new['status']);
 
                 return $this->timelineEntry(
-                    $status,
-                    $label,
-                    'The document status was updated to ' . $label . '.',
+                    $status['status'],
+                    $status['label'],
+                    $status['description'],
                     $timestamp,
+                    $status['color'],
                 );
             }
         }
@@ -574,59 +520,16 @@ class DocumentStatusTimeline
         return null;
     }
 
-    private function fallbackStatusEntry(Document $document): array
-    {
-        $status = (string) $document->status;
-        $label = $this->statusLabelFor($status);
-
-        if (filled($document->returned_from)) {
-            return $this->returnedFromEntry(
-                $document,
-                $document->updated_at ?? $document->created_at,
-                (string) $document->returned_from,
-            );
-        }
-
-        if ($status === 'outgoing' && filled($document->sent_to)) {
-            return $this->timelineEntry(
-                'outgoing',
-                'Sent to ' . $document->sent_to,
-                'Your document was sent to ' . $document->sent_to . '.',
-                $document->updated_at ?? $document->created_at,
-            );
-        }
-
-        $description = match ($status) {
-            'in_progress' => 'Your document is being processed by the Legal Affairs Office.',
-            'completed' => 'Your document has been completed by the Legal Affairs Office.',
-            'rejected' => filled($document->rejection_reason)
-                ? 'Your document was rejected. Reason: ' . $document->rejection_reason
-                : 'Your document was rejected.',
-            'archived' => 'Your document was archived.',
-            default => 'The document status was updated to ' . $label . '.',
-        };
-
-        return $this->timelineEntry(
-            $status,
-            $label,
-            $description,
-            $document->updated_at ?? $document->created_at,
-        );
-    }
-
     private function returnedFromEntry(
-        Document $document,
         mixed $timestamp,
         string $returnedFrom,
     ): array {
         $returnedFrom = trim($returnedFrom) ?: 'the receiving office';
-        $status = (string) $document->status;
-        $status = $status !== '' && $status !== 'pending' ? $status : 'in_progress';
 
         return $this->timelineEntry(
-            $status,
-            'Returned from ' . $returnedFrom,
-            'Your document was returned from ' . $returnedFrom . '.',
+            'returned',
+            'Returned from '.$returnedFrom,
+            'Your document was returned from '.$returnedFrom.'.',
             $timestamp,
         );
     }
@@ -652,47 +555,18 @@ class DocumentStatusTimeline
         ];
     }
 
-    private function actionTypeColor(?string $actionType): ?string
-    {
-        $actionType = trim((string) $actionType);
-
-        if ($actionType === '') {
-            return null;
-        }
-
-        $color = ActionType::query()
-            ->where('action_name', $actionType)
-            ->value('color');
-
-        return is_string($color) && preg_match('/^#[0-9a-f]{6}$/i', $color)
-            ? $color
-            : null;
-    }
-
     private function statusColor(string $status): string
     {
         return match ($status) {
             'pending' => '#d97706',
             'for_release' => '#3b82f6',
             'ready_for_pickup' => '#16a34a',
-            'in_progress', 'outgoing' => '#3b82f6',
+            'in_progress' => '#3b82f6',
+            'outgoing' => '#7c3aed',
+            'returned' => '#ea580c',
             'completed', 'archived' => '#22c55e',
             'rejected' => '#ef4444',
             default => '#64748b',
-        };
-    }
-
-    private function statusLabelFor(string $status): string
-    {
-        return match ($status) {
-            'in_progress' => 'In Progress',
-            'completed' => 'Completed',
-            'pending' => 'Pending',
-            'rejected' => 'Rejected',
-            'outgoing' => 'Outgoing',
-            'returned' => 'Returned',
-            'archived' => 'Archived',
-            default => ucfirst(str_replace('_', ' ', $status)),
         };
     }
 }

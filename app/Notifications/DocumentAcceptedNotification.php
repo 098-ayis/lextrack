@@ -31,17 +31,17 @@ class DocumentAcceptedNotification extends Notification
     {
         return (new MailMessage)
             ->subject(
-                'Document accepted: ' .
-                $this->document->notificationLabel()
+                'Document accepted: '.
+                $this->document->clientFacingLabel()
             )
-            ->greeting('Hello, ' . $notifiable->name . '!')
+            ->greeting('Hello, '.$notifiable->name.'!')
             ->line('Your submitted document has been accepted by the Legal Office.')
-            ->line('Document: ' . $this->document->notificationLabel())
-            ->line('Assigned LAO Number: ' . $this->document->lao_number)
+            ->line('Document: '.$this->document->clientFacingLabel())
+            ->line('Assigned LAO Number: '.$this->document->lao_number)
             ->line('Status: In Progress')
             ->action(
                 'View Document',
-                url('/client/documents/' . $this->document->public_id)
+                url('/client/documents/'.$this->document->public_id)
             )
             ->line('You can use your LAO number to track the document in LexTrack.');
     }
@@ -50,7 +50,7 @@ class DocumentAcceptedNotification extends Notification
     {
         return [
             ...FilamentNotification::make()
-                ->title($this->document->notificationLabel())
+                ->title($this->document->clientFacingLabel())
                 ->body(
                     'Your document has been accepted and is now being processed.'
                 )
@@ -58,8 +58,8 @@ class DocumentAcceptedNotification extends Notification
                 ->getDatabaseMessage(),
             'document_id' => $this->document->document_id,
             'redirect_url' => url(
-                '/client/documents?tab=' . $this->tab .
-                '&document=' . $this->document->public_id
+                '/client/documents?tab='.$this->tab.
+                '&document='.$this->document->public_id
             ),
         ];
     }

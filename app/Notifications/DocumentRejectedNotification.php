@@ -32,17 +32,17 @@ class DocumentRejectedNotification extends Notification
     {
         return (new MailMessage)
             ->subject(
-                'Document rejected: ' .
-                $this->document->notificationLabel()
+                'Document rejected: '.
+                $this->document->clientFacingLabel()
             )
-            ->greeting('Hello, ' . $notifiable->name . '!')
+            ->greeting('Hello, '.$notifiable->name.'!')
             ->line(
                 'Your submitted document has been rejected by the Legal Office.'
             )
-            ->line('Document: ' . $this->document->notificationLabel())
+            ->line('Document: '.$this->document->clientFacingLabel())
             ->line('Status: Rejected')
             ->line(
-                'Reason: ' . (
+                'Reason: '.(
                     $this->rejection?->reason
                     ?? $this->document->rejection_reason
                     ?? 'Not provided'
@@ -51,7 +51,7 @@ class DocumentRejectedNotification extends Notification
             ->action(
                 'View Document',
                 url(
-                    '/client/documents/' .
+                    '/client/documents/'.
                     $this->document->public_id
                 )
             )
@@ -68,16 +68,15 @@ class DocumentRejectedNotification extends Notification
 
         return [
             ...FilamentNotification::make()
-                ->title($this->document->notificationLabel())
-                ->body('Your document has been rejected. Reason: ' . $reason)
+                ->title($this->document->clientFacingLabel())
+                ->body('Your document has been rejected. Reason: '.$reason)
                 ->danger()
                 ->getDatabaseMessage(),
             'document_id' => $this->document->document_id,
             'redirect_url' => url(
-                '/client/documents?tab=rejected&document=' .
+                '/client/documents?tab=rejected&document='.
                 $this->document->public_id
             ),
         ];
     }
-
 }

@@ -133,7 +133,7 @@
                                 <option value="">Status</option>
                                 <option value="pending">Pending</option>
                                 <option value="in_progress">In Progress</option>
-                                <option value="completed">Completed</option>
+                                <option value="completed">For Release</option>
                             </select>
 
                             <svg
@@ -205,8 +205,8 @@
                         $statusLabel = match ($cardStatus) {
                             'in_progress' => 'In Progress',
                             'outgoing' => 'In Progress',
-                            'completed' => 'Completed',
-                            'archived' => 'Completed',
+                            'completed' => 'For Release',
+                            'archived' => 'For Release',
                             'accepted' => 'Accepted',
                             default => ucwords(str_replace('_', ' ', (string) $cardStatus)),
                         };
@@ -255,7 +255,7 @@
                             @if ($thumbnailUrl)
                                 <img
                                     src="{{ $thumbnailUrl }}"
-                                    alt="{{ $document->particulars ?: 'Document preview' }}"
+                                    alt="Document preview"
                                     class="h-full w-full object-cover object-top"
                                     loading="lazy"
                                     draggable="false"
@@ -263,7 +263,7 @@
                             @elseif ($docxPreviewUrl)
                                 <iframe
                                     src="{{ $docxPreviewUrl }}"
-                                    title="{{ $document->particulars ?: 'Document preview' }}"
+                                    title="Document preview"
                                     class="pointer-events-none h-full w-full border-0"
                                     loading="lazy"
                                 ></iframe>
@@ -289,7 +289,7 @@
                         {{-- DETAILS --}}
                         <div class="flex flex-1 flex-col p-3">
                             <h3 class="line-clamp-2 text-sm font-bold text-gray-900 dark:text-gray-100">
-                                {{ $document->particulars ?: $document->description ?: 'Untitled document' }}
+                                {{ $document->clientFacingLabel() }}
                             </h3>
 
                             <p class="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
