@@ -65,11 +65,6 @@ class DocumentTimeline extends Page
                     );
             })
             ->with([
-                'conversation.messages' => fn ($query) => $query
-                    ->where('sender_id', auth()->id())
-                    // Message bodies are encrypted; match revision text after hydration.
-                    ->oldest('created_at')
-                    ->oldest('id'),
                 'activityLogs' => fn ($query) => $query
                     ->oldest('created_at')
                     ->oldest('log_id'),
@@ -104,7 +99,7 @@ class DocumentTimeline extends Page
 
         $timeline = $this->requestRecord
             ? app(DocumentStatusTimeline::class)->buildForRequest($this->documentRecord, $this->requestRecord)
-            : app(DocumentStatusTimeline::class)->build($this->documentRecord, includeClientRevisions: true);
+            : app(DocumentStatusTimeline::class)->build($this->documentRecord);
 
         $this->statusTimeline = array_values(array_reverse($timeline));
     }

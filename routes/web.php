@@ -1,29 +1,32 @@
 <?php
 
+use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\VerifyUserEmailController;
 use App\Http\Controllers\ChatbotController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DocumentExportController;
+use App\Http\Controllers\MonthlyReportController;
+use App\Http\Controllers\UserExportController;
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\EnsureLegalStaff;
+use App\Http\Middleware\EnsureSuperAdmin;
+use App\Models\Document;
+use App\Models\DocumentTransmittal;
+use App\Models\DocumentVersion;
+use App\Models\Message;
+use App\Models\MessageAttachment;
+use App\Services\AuditLogService;
+use App\Services\ClientDocumentStatus;
+use App\Services\DocumentDownloadService;
+use App\Services\DocumentPreviewService;
+use App\Services\DocumentQrToken;
+use App\Services\DocumentStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use App\Models\Document;
-use App\Models\DocumentVersion;
-use App\Models\DocumentTransmittal;
-use App\Models\Message;
-use App\Models\MessageAttachment;
-use App\Http\Controllers\Auth\GoogleAuthController;
-use App\Http\Controllers\Auth\VerifyUserEmailController;
-use App\Http\Controllers\UserExportController;
-use App\Http\Controllers\DocumentExportController;
-use App\Http\Middleware\AdminMiddleware;
-use App\Http\Middleware\EnsureSuperAdmin;
-use App\Services\DocumentDownloadService;
-use App\Services\DocumentQrToken;
-use App\Services\DocumentStatusTimeline;
-use App\Services\AuditLogService;
 use RyanChandler\LaravelCloudflareTurnstile\Rules\Turnstile;
-use App\Http\Middleware\EnsureLegalStaff;
 
 // The legacy Ollama test page is intentionally local-only. It is unrelated
 // to the production Laravel AI/OpenAI chatbot and must not be public on
@@ -85,13 +88,12 @@ Route::get('/admin/document-export', [DocumentExportController::class, '__invoke
     ->middleware(['auth', AdminMiddleware::class, EnsureLegalStaff::class])
     ->name('admin.documents.export');
 
-Route::get('/admin/reports/monthly', App\Http\Controllers\MonthlyReportController::class)
+Route::get('/admin/reports/monthly', MonthlyReportController::class)
     ->middleware(['auth', AdminMiddleware::class, EnsureLegalStaff::class])
     ->name('admin.reports.monthly');
 
 Route::get('/document-status/{document}', function (int $document) {
     $documentRecord = Document::query()
-        ->with(['user'])
         ->findOrFail($document);
 
     return response()
@@ -103,7 +105,6 @@ Route::get('/document-status/{document}', function (int $document) {
 })
     ->middleware('signed')
     ->name('documents.public-status');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -131,7 +132,7 @@ Route::get('/client/document-preview/{document}', function (string $document) {
         ->latest('version_id')
         ->first();
 
-    $storage = app(\App\Services\DocumentStorageService::class);
+    $storage = app(DocumentStorageService::class);
 
     // Prefer the transmittal attachment.
     $transmittal = $documentRecord->transmittalAttachments()->first();
@@ -196,7 +197,7 @@ Route::get('/client/document-thumbnail/{document}', function (string $document) 
         ->latest('version_id')
         ->first();
 
-    $storage = app(\App\Services\DocumentStorageService::class);
+    $storage = app(DocumentStorageService::class);
 
     $transmittal = $documentRecord->transmittalAttachments()->first();
 
@@ -225,7 +226,7 @@ Route::get('/client/document-thumbnail/{document}', function (string $document) 
     return $storage->withLocalPath(
         $filePath,
         fn (string $localPath) => app(
-            \App\Services\DocumentPreviewService::class
+            DocumentPreviewService::class
         )->thumbnail($localPath),
         $preferredDisk,
     );
@@ -302,7 +303,7 @@ Route::get('/client/document-version/{document}/{version}/preview', function (
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->withLocalPath(
+    return app(DocumentStorageService::class)->withLocalPath(
         $versionRecord->file_path,
         fn (string $localPath) => app(DocumentDownloadService::class)->preview(
             $documentRecord,
@@ -383,7 +384,7 @@ Route::get('/client/document-transmittal/{document}/preview', function (string $
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->withLocalPath(
+    return app(DocumentStorageService::class)->withLocalPath(
         $filePath,
         fn (string $localPath) => app(DocumentDownloadService::class)->preview(
             $documentRecord,
@@ -418,7 +419,7 @@ Route::get('/client/document-transmittal/{document}/download', function (string 
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->downloadResponse(
+    return app(DocumentStorageService::class)->downloadResponse(
         $filePath,
         $attachment?->original_filename ?: basename($filePath),
         null,
@@ -456,7 +457,7 @@ Route::get('/client/document-transmittal/{document}/{attachment}/preview', funct
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->withLocalPath(
+    return app(DocumentStorageService::class)->withLocalPath(
         $filePath,
         fn (string $localPath) => app(DocumentDownloadService::class)->preview(
             $documentRecord,
@@ -496,7 +497,7 @@ Route::get('/client/document-transmittal/{document}/{attachment}/download', func
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->downloadResponse(
+    return app(DocumentStorageService::class)->downloadResponse(
         $filePath,
         $attachmentRecord->original_filename ?: basename($filePath),
         null,
@@ -523,7 +524,7 @@ Route::get('/messages/{message}/attachment/{attachment}', function (
 
     $filePath = $attachment->path;
     $diskName = $attachment->disk ?: 'local';
-    $storage = app(\App\Services\DocumentStorageService::class);
+    $storage = app(DocumentStorageService::class);
 
     abort_unless($filePath && $storage->exists($filePath, $diskName), 404);
 
@@ -533,20 +534,20 @@ Route::get('/messages/{message}/attachment/{attachment}', function (
     if (! $mimeType) {
         try {
             $mimeType = $storage->disk($diskName)->mimeType($filePath);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $mimeType = null;
         }
     }
 
     $mimeType ??= 'application/octet-stream';
-    $quotedFileName = addcslashes($fileName, "\\\"");
+    $quotedFileName = addcslashes($fileName, '\\"');
 
     if (str_starts_with($mimeType, 'image/') || $mimeType === 'application/pdf') {
         return $storage->withLocalPath(
             $filePath,
             fn (string $localPath) => response()->file($localPath, [
                 'Content-Type' => $mimeType,
-                'Content-Disposition' => 'inline; filename="' . $quotedFileName . '"',
+                'Content-Disposition' => 'inline; filename="'.$quotedFileName.'"',
             ]),
             $diskName,
         );
@@ -562,11 +563,9 @@ Route::get('/messages/{message}/attachment/{attachment}', function (
     ->middleware('auth')
     ->name('messages.attachment');
 
-
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware('auth')->name('dashboard');
-
 
 Route::get('/admin/document-temp-preview/{file}', function (string $file) {
     $path = storage_path('app/private/temp-previews/'.$file);
@@ -601,10 +600,10 @@ Route::get('/admin/documents/{document}/preview', function (string $document) {
         404
     );
 
-    return app(\App\Services\DocumentStorageService::class)->withLocalPath(
+    return app(DocumentStorageService::class)->withLocalPath(
         $filePath,
         fn (string $localPath) => app(
-            \App\Services\DocumentPreviewService::class
+            DocumentPreviewService::class
         )->preview($localPath),
         $versionRecord->file_disk ?: 'local',
     );
@@ -628,10 +627,10 @@ Route::get('/admin/documents/{document}/thumbnail', function (string $document) 
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->withLocalPath(
+    return app(DocumentStorageService::class)->withLocalPath(
         $filePath,
         fn (string $localPath) => app(
-            \App\Services\DocumentPreviewService::class
+            DocumentPreviewService::class
         )->thumbnail($localPath),
         $versionRecord->file_disk ?: 'local',
     );
@@ -652,10 +651,10 @@ Route::get('/admin/documents/{document}/transmittal-preview', function (string $
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->withLocalPath(
+    return app(DocumentStorageService::class)->withLocalPath(
         $filePath,
         fn (string $localPath) => app(
-            \App\Services\DocumentPreviewService::class
+            DocumentPreviewService::class
         )->preview($localPath),
         $diskName,
     );
@@ -674,7 +673,7 @@ Route::get('/admin/documents/{document}/transmittal-download', function (string 
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->downloadResponse(
+    return app(DocumentStorageService::class)->downloadResponse(
         $filePath,
         $attachment?->original_filename ?: basename($filePath),
         null,
@@ -701,10 +700,10 @@ Route::get('/admin/documents/{document}/transmittals/{attachment}/preview', func
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->withLocalPath(
+    return app(DocumentStorageService::class)->withLocalPath(
         $filePath,
         fn (string $localPath) => app(
-            \App\Services\DocumentPreviewService::class
+            DocumentPreviewService::class
         )->preview($localPath),
         $diskName,
     );
@@ -728,7 +727,7 @@ Route::get('/admin/documents/{document}/transmittals/{attachment}/download', fun
         404,
     );
 
-    return app(\App\Services\DocumentStorageService::class)->downloadResponse(
+    return app(DocumentStorageService::class)->downloadResponse(
         $filePath,
         $attachmentRecord->original_filename ?: basename($filePath),
         null,
@@ -774,10 +773,10 @@ Route::get('/admin/documents/{document}/versions/{version}/preview', function (
         404
     );
 
-    return app(\App\Services\DocumentStorageService::class)->withLocalPath(
+    return app(DocumentStorageService::class)->withLocalPath(
         $versionRecord->file_path,
         fn (string $localPath) => app(
-            \App\Services\DocumentPreviewService::class
+            DocumentPreviewService::class
         )->preview($localPath),
         $versionRecord->file_disk ?: 'local',
     );
@@ -805,14 +804,13 @@ Route::get('/admin/documents/{document}/versions/{version}/download', function (
     ->middleware(['auth', AdminMiddleware::class, EnsureLegalStaff::class])
     ->name('admin.document.version.download');
 
-
 Route::post('/api/track/qr', function (Request $request) {
     $validated = $request->validate([
         'qr_token' => [
             'required',
             'string',
             'max:2048',
-            function (string $attribute, mixed $value, \Closure $fail): void {
+            function (string $attribute, mixed $value, Closure $fail): void {
                 $value = trim((string) $value);
                 $isEncryptedToken = preg_match(
                     '/^LEXTRACK-QR-1\.[A-Za-z0-9_-]+$/',
@@ -837,7 +835,7 @@ Route::post('/api/track/qr', function (Request $request) {
         ],
         'cf-turnstile-response' => [
             'required',
-            new Turnstile(),
+            new Turnstile,
         ],
     ]);
 
@@ -850,14 +848,7 @@ Route::post('/api/track/qr', function (Request $request) {
             ->header('Cache-Control', 'no-store, private');
     }
 
-    $document = Document::query()
-        ->with([
-            'activityLogs' => fn ($query) => $query
-                ->oldest('created_at')
-                ->oldest('log_id'),
-        ])
-        ->whereKey($documentId)
-        ->first();
+    $document = Document::query()->whereKey($documentId)->first();
 
     if (! $document) {
         return response()
@@ -865,16 +856,15 @@ Route::post('/api/track/qr', function (Request $request) {
             ->header('Cache-Control', 'no-store, private');
     }
 
+    $clientStatus = app(ClientDocumentStatus::class)->for($document);
+
     return response()
         ->json([
             'found' => true,
             'document' => [
                 'tracking_number' => $document->lao_number,
-                'document_type' => $document->document_type_label ?? 'N/A',
-                'particulars' => $document->particulars,
-                'date_submitted' => $document->created_at?->format('F d, Y'),
-                'status' => $document->status,
-                'timeline' => app(DocumentStatusTimeline::class)->build($document),
+                'status' => $clientStatus['status'],
+                'status_label' => $clientStatus['label'],
             ],
         ])
         ->header('Cache-Control', 'no-store, private');
@@ -883,7 +873,6 @@ Route::post('/api/track/qr', function (Request $request) {
         'throttle:qr-tracking',
     ])
     ->name('public.track.qr');
-
 
 /*
 |--------------------------------------------------------------------------

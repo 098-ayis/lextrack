@@ -39,7 +39,7 @@
                     'incoming' => ['label' => 'Incoming', 'icon' => 'heroicon-o-inbox-arrow-down'],
                     'outgoing' => ['label' => 'Outgoing', 'icon' => 'heroicon-o-paper-airplane'],
                     'returned' => ['label' => 'Returned', 'icon' => 'heroicon-o-arrow-uturn-left'],
-                    'completed' => ['label' => 'Completed', 'icon' => 'heroicon-o-check-circle'],
+                    'completed' => ['label' => 'For Release', 'icon' => 'heroicon-o-check-circle'],
                     'rejected' => ['label' => 'Rejected', 'icon' => 'heroicon-o-x-circle'],
                     'archived' => ['label' => 'Archived', 'icon' => 'heroicon-o-archive-box'],
                 ] as $section => $item)

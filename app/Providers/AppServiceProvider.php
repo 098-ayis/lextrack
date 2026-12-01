@@ -7,6 +7,7 @@ use App\Models\Conversation;
 use App\Models\User;
 use App\Services\CloudflareTurnstileClient;
 use App\Services\AuditLogService;
+use App\Services\MessageRateLimiter;
 use App\Services\SystemSettingService;
 use App\Support\RoleSecurity;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
@@ -177,7 +178,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('messages', function (Request $request) {
-            return Limit::perMinute(20)
+            return Limit::perMinute(MessageRateLimiter::MAX_ATTEMPTS_PER_MINUTE)
                 ->by($request->user()?->id ?? $request->ip());
         });
 

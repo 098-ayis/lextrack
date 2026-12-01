@@ -2,23 +2,24 @@
     @php
         $displayTimeline = $statusTimeline;
         $isRequestTimeline = $requestRecord !== null;
+        $clientDocumentStatus = app(\App\Services\ClientDocumentStatus::class)->forClient($documentRecord);
         $currentStatusKey = $isRequestTimeline
             ? (string) $requestRecord->status
-            : (string) $documentRecord->status;
+            : $clientDocumentStatus['status'];
 
         $stageDefinitions = $isRequestTimeline
             ? [
                 ['status' => 'pending', 'label' => 'Pending', 'color' => '#d97706'],
                 ['status' => 'for_release', 'label' => 'Accepted', 'color' => '#2563eb'],
                 ['status' => 'ready_for_pickup', 'label' => 'Ready for Pickup', 'color' => '#7c3aed'],
-                ['status' => 'completed', 'label' => 'Completed', 'color' => '#16a34a'],
+                ['status' => 'completed', 'label' => 'For Release', 'color' => '#16a34a'],
             ]
             : [
                 ['status' => 'pending', 'label' => 'Pending', 'color' => '#d97706'],
                 ['status' => 'in_progress', 'label' => 'In Progress', 'color' => '#2563eb'],
                 ['status' => 'outgoing', 'label' => 'Outgoing', 'color' => '#7c3aed'],
                 ['status' => 'returned', 'label' => 'Returned', 'color' => '#ea580c'],
-                ['status' => 'completed', 'label' => 'Completed', 'color' => '#16a34a'],
+                ['status' => 'completed', 'label' => 'For Release', 'color' => '#16a34a'],
             ];
 
         $currentStageIndex = $isRequestTimeline
@@ -34,7 +35,7 @@
                 'in_progress' => 1,
                 'outgoing' => 2,
                 'returned' => 3,
-                'completed', 'archived' => 4,
+                'completed' => 4,
                 default => 0,
             };
 
@@ -44,12 +45,9 @@
 
         foreach ($displayTimeline as $update) {
             $updateStatus = (string) ($update['status'] ?? '');
-            $updateTitle = (string) ($update['title'] ?? '');
 
-            if (! $isRequestTimeline && str_starts_with($updateTitle, 'Returned')) {
+            if (! $isRequestTimeline && str_starts_with((string) ($update['title'] ?? ''), 'Returned')) {
                 $updateStatus = 'returned';
-            } elseif ($updateStatus === 'archived') {
-                $updateStatus = 'completed';
             }
 
             if (in_array($updateStatus, $stageStatuses, true)
@@ -58,21 +56,19 @@
             }
         }
 
-        $currentStatus = match ($currentStatusKey) {
-            'pending' => ['label' => 'Pending', 'color' => '#d97706'],
-            'in_progress' => ['label' => 'In Progress', 'color' => '#2563eb'],
-            'for_release' => ['label' => 'Accepted', 'color' => '#2563eb'],
-            'outgoing' => ['label' => 'Outgoing', 'color' => '#7c3aed'],
-            'ready_for_pickup' => ['label' => 'Ready for Pickup', 'color' => '#7c3aed'],
-            'returned' => ['label' => 'Returned', 'color' => '#ea580c'],
-            'completed' => ['label' => 'Completed', 'color' => '#16a34a'],
-            'rejected' => ['label' => 'Rejected', 'color' => '#dc2626'],
-            'archived' => ['label' => 'Archived', 'color' => '#64748b'],
-            default => [
-                'label' => ucfirst(str_replace('_', ' ', $currentStatusKey)),
-                'color' => '#64748b',
-            ],
-        };
+        $currentStatus = ! $isRequestTimeline
+            ? ['label' => $clientDocumentStatus['label'], 'color' => $clientDocumentStatus['color']]
+            : match ($currentStatusKey) {
+                'pending' => ['label' => 'Pending', 'color' => '#d97706'],
+                'for_release' => ['label' => 'Accepted', 'color' => '#2563eb'],
+                'ready_for_pickup' => ['label' => 'Ready for Pickup', 'color' => '#7c3aed'],
+                'completed' => ['label' => 'For Release', 'color' => '#16a34a'],
+                'rejected' => ['label' => 'Rejected', 'color' => '#dc2626'],
+                default => [
+                    'label' => ucfirst(str_replace('_', ' ', $currentStatusKey)),
+                    'color' => '#64748b',
+                ],
+            };
     @endphp
 
     <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 pb-8">
@@ -96,7 +92,7 @@
                     <p class="mt-1 truncate text-sm text-gray-500 dark:text-gray-400">
                         Tracking No. {{ $documentRecord->lao_number ?: 'Not assigned' }}
                         <span class="mx-1" aria-hidden="true">&middot;</span>
-                        {{ $documentRecord->particulars ?: ($documentRecord->document_type_label ?? 'Document') }}
+                        {{ $documentRecord->document_type_label ?? 'Document' }}
                     </p>
                 </div>
             </div>
@@ -185,9 +181,9 @@
 
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
             <div class="border-b border-gray-200 px-5 py-5 dark:border-gray-700 sm:px-6">
-                <h2 class="text-lg font-bold text-gray-950 dark:text-white">Document history</h2>
+                <h2 class="text-lg font-bold text-gray-950 dark:text-white">Status updates</h2>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    Latest updates from the Legal Affairs Office appear first.
+                    Only general client-facing status updates appear here.
                 </p>
             </div>
 
@@ -197,23 +193,19 @@
                         @foreach ($displayTimeline as $update)
                             @php
                                 $isLatest = $loop->first;
-                                $isReturnedUpdate = ! $isRequestTimeline
-                                    && str_starts_with((string) ($update['title'] ?? ''), 'Returned');
-                                $updateColor = $isReturnedUpdate ? '#ea580c' : ($update['color'] ?? '#64748b');
-                                $updateStatusLabel = $isReturnedUpdate
-                                    ? 'Returned'
-                                    : match ($update['status'] ?? '') {
-                                        'in_progress' => 'In Progress',
-                                        'for_release' => 'Accepted',
-                                        'ready_for_pickup' => 'Ready for Pickup',
-                                        'outgoing' => 'Outgoing',
-                                        'returned' => 'Returned',
-                                        'completed' => 'Completed',
-                                        'rejected' => 'Rejected',
-                                        'archived' => 'Archived',
-                                        'action' => 'Action Taken',
-                                        default => ucfirst(str_replace('_', ' ', (string) ($update['status'] ?? 'Update'))),
-                                    };
+                                $updateColor = $update['color'] ?? '#64748b';
+                                $updateStatusLabel = match ($update['status'] ?? '') {
+                                    'in_progress' => 'In Progress',
+                                    'for_release' => 'Accepted',
+                                    'ready_for_pickup' => 'Ready for Pickup',
+                                    'outgoing' => 'Outgoing',
+                                    'returned' => 'Returned',
+                                    'completed' => 'For Release',
+                                    'rejected' => 'Rejected',
+                                    default => ucfirst(str_replace('_', ' ', (string) ($update['status'] ?? 'Update'))),
+                                };
+                                $updateDisplayTitle = $update['title'] ?? 'Update';
+                                $updateDisplayDescription = $update['description'] ?? '';
                             @endphp
 
                             <article
@@ -252,10 +244,10 @@
                                     </div>
 
                                     <h3 class="mt-1 text-sm font-bold text-gray-950 dark:text-gray-100 sm:text-base">
-                                        {{ $update['title'] }}
+                                        {{ $updateDisplayTitle }}
                                     </h3>
                                     <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                                        {{ $update['description'] }}
+                                        {{ $updateDisplayDescription }}
                                     </p>
                                     <p class="mt-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
                                         {{ $update['date'] }} &middot; {{ $update['time'] }}

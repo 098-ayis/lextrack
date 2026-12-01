@@ -53,7 +53,7 @@
                             <span class="font-medium text-gray-800 dark:text-gray-100">Document #{{ $document->getKey() }}</span>
                             <span class="text-xs text-gray-500 dark:text-gray-400">{{ $document->created_at?->format('M d, Y g:i A') }}</span>
                         </div>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $document->lao_number ?: 'No LAO number' }} · {{ ucfirst(str_replace('_', ' ', (string) $document->status)) }}</p>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $document->lao_number ?: 'No LAO number' }} · {{ $document->statusLabel() }}</p>
                     </div>
                 @empty
                     <p class="px-5 py-4 text-sm text-gray-500 dark:text-gray-400">No documents found.</p>
@@ -72,7 +72,11 @@
                             <span class="font-medium text-gray-800 dark:text-gray-100">Request #{{ $request->getKey() }}</span>
                             <span class="text-xs text-gray-500 dark:text-gray-400">{{ $request->date_of_request?->format('M d, Y') }}</span>
                         </div>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ucfirst((string) $request->status) }}</p>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ match ((string) $request->status) {
+                            'for_release', 'completed' => 'For Release',
+                            'ready_for_pickup' => 'Ready for Pickup',
+                            default => ucfirst((string) $request->status),
+                        } }}</p>
                     </div>
                 @empty
                     <p class="px-5 py-4 text-sm text-gray-500 dark:text-gray-400">No document requests found.</p>

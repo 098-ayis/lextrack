@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use Carbon\CarbonInterface;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -63,7 +63,7 @@ class Document extends Model
             })
             ->firstOrFail();
     }
-    
+
     protected $fillable = [
         'user_id',
         'document_type_id',
@@ -96,6 +96,29 @@ class Document extends Model
         'date_returned' => 'date',
         'archived_at' => 'datetime',
     ];
+
+    public function setParticularsAttribute(?string $value): void
+    {
+        $this->attributes['particulars'] = $this->formatParticulars($value);
+    }
+
+    public function getParticularsAttribute(?string $value): ?string
+    {
+        return $this->formatParticulars($value);
+    }
+
+    private function formatParticulars(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return $value === ''
+            ? ''
+            : mb_strtoupper(mb_substr($value, 0, 1)).mb_substr($value, 1);
+    }
 
     public static function deadlineForType(
         ?string $documentType,
@@ -338,7 +361,6 @@ class Document extends Model
         return sprintf('LAO-%s-%03d', $year, $highestNumber + 1);
     }
 
-
     public function notes(): HasMany
     {
         return $this->hasMany(
@@ -404,7 +426,7 @@ class Document extends Model
         return $this->hasMany(DocumentView::class, 'document_id', 'document_id');
     }
 
-    public function getDateAccomplishedAttribute(): ?\Carbon\CarbonInterface
+    public function getDateAccomplishedAttribute(): ?CarbonInterface
     {
         $log = $this->activityLogs
             ->filter(function ($log) {
@@ -442,11 +464,24 @@ class Document extends Model
         );
     }
 
-    
-
     public function notificationLabel(): string
     {
         return $this->document_name ?: $this->particulars ?: $this->lao_number ?: 'Untitled document';
+    }
+
+    /**
+     * A document label that is safe to show in client-facing surfaces.
+     *
+     * Particulars are internal metadata and must not be used as a fallback
+     * in client pages, public tracking results, or client notifications.
+     */
+    public function clientFacingLabel(): string
+    {
+        return $this->description
+            ?: $this->lao_number
+            ?: $this->document_type
+            ?: $this->document_name
+            ?: 'Document';
     }
 
     public function statusLabel(): string
@@ -455,7 +490,7 @@ class Document extends Model
             'pending' => 'Pending',
             'in_progress' => 'In Progress',
             'returned' => 'Returned',
-            'completed' => 'Completed',
+            'completed' => 'For Release',
             'rejected' => 'Rejected',
             default => ucfirst(str_replace('_', ' ', $this->status ?? 'Unknown')),
         };

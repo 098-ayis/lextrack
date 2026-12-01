@@ -2631,10 +2631,10 @@ class Document extends Page implements HasTable
         );
 
         $notification = Notification::make()
-            ->title($emailFailed ? 'Document completed, but email failed' : 'Document completed')
+            ->title($emailFailed ? 'Document marked for release, but email failed' : 'Document ready for release')
             ->body($emailFailed
-                ? 'The document was completed, but the email notification could not be sent. Please check the mail server connection.'
-                : 'The document was successfully marked as completed and moved to the Completed table.');
+                ? 'The document was marked for release, but the email notification could not be sent. Please check the mail server connection.'
+                : 'The document was successfully marked for release and moved to the For Release table.');
 
         $emailFailed
             ? $notification->warning()
@@ -2647,18 +2647,18 @@ class Document extends Page implements HasTable
     public function completeDocumentAction(): Action
     {
         return Action::make('completeDocument')
-            ->label('Complete')
+            ->label('For Release')
             ->color('gray')
-            ->tooltip('Complete')
-            ->modalHeading('Complete Document')
-            ->modalDescription('Are you sure you want to mark this document as completed? It will be moved to the Completed table.')
+            ->tooltip('Mark for release')
+            ->modalHeading('Mark Document for Release')
+            ->modalDescription('Are you sure you want to mark this document for release? It will be moved to the For Release table.')
             ->modalWidth(Width::Small)
             ->modalIcon('heroicon-o-check-circle')
             ->modalIconColor('gray')
             ->modalAlignment(Alignment::Center)
             ->modalFooterActionsAlignment(Alignment::Center)
             ->modalSubmitAction(fn (Action $action): Action => $this->styleDocumentPrimarySubmitAction($action))
-            ->modalSubmitActionLabel('Complete document')
+            ->modalSubmitActionLabel('Mark for release')
             ->modalCancelActionLabel('Cancel')
             ->extraAttributes([
                 'class' => 'complete-document-button inline-flex items-center justify-center rounded-md px-3 py-2 text-xs font-semibold text-white transition',
@@ -2744,7 +2744,7 @@ class Document extends Page implements HasTable
                     : [
                         'incoming' => 'Incoming',
                         'outgoing' => 'Outgoing',
-                        'completed' => 'Completed',
+                        'completed' => 'For Release',
                     ];
 
                 return [

@@ -47,7 +47,7 @@
 
     <div class="report-cards">
         <div class="report-panel"><h3>Total documents</h3><div class="report-number">{{ $total }}</div></div>
-        @foreach(['in_progress' => 'Incoming', 'outgoing' => 'Outgoing', 'completed' => 'Completed'] as $key => $label)
+        @foreach(['in_progress' => 'Incoming', 'outgoing' => 'Outgoing', 'completed' => 'For Release'] as $key => $label)
             <div class="report-panel"><h3>{{ $label }}</h3><div class="report-number">{{ $counts[$key] ?? 0 }}</div></div>
         @endforeach
     </div>

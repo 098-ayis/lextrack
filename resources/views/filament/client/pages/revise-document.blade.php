@@ -173,7 +173,7 @@
                 <h2>Upload Revised Document</h2>
 
                 <p>
-                    Upload a revised version of “{{ $documentRecord?->particulars ?? 'your document' }}”.
+                    Upload a revised version of “{{ $documentRecord?->clientFacingLabel() ?? 'your document' }}”.
                 </p>
             </div>
 

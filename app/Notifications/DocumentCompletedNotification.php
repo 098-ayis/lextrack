@@ -27,19 +27,19 @@ class DocumentCompletedNotification extends Notification
     {
         return (new MailMessage)
             ->subject(
-                'Document completed: ' .
-                $this->document->notificationLabel()
+                'Document ready for release: '.
+                $this->document->clientFacingLabel()
             )
-            ->greeting('Hello, ' . $notifiable->name . '!')
-            ->line('Your document has been completed by the Legal Office.')
-            ->line('Document: ' . $this->document->notificationLabel())
-            ->line('Status: Completed')
+            ->greeting('Hello, '.$notifiable->name.'!')
+            ->line('Your document is ready for release from the Legal Office.')
+            ->line('Document: '.$this->document->clientFacingLabel())
+            ->line('Status: For Release')
             ->action(
                 'View Document',
-                url('/client/documents/' . $this->document->public_id)
+                url('/client/documents/'.$this->document->public_id)
             )
             ->line(
-                'You can view the completed document and its latest status in LexTrack.'
+                'You can view the document and its latest status in LexTrack.'
             );
     }
 
@@ -47,15 +47,15 @@ class DocumentCompletedNotification extends Notification
     {
         return [
             ...FilamentNotification::make()
-                ->title($this->document->notificationLabel())
+                ->title($this->document->clientFacingLabel())
                 ->body(
-                    'Your document has been completed by the Legal Office.'
+                    'Your document is ready for release from the Legal Office.'
                 )
                 ->success()
                 ->getDatabaseMessage(),
             'document_id' => $this->document->document_id,
             'redirect_url' => url(
-                '/client/documents?tab=completed&document=' .
+                '/client/documents?tab=completed&document='.
                 $this->document->public_id
             ),
         ];

@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\MessageReaction;
 use App\Models\User;
+use App\Services\MessageRateLimiter;
 use App\Services\SystemSettingService;
 use App\Support\RoleSecurity;
 use Filament\Pages\Page;
@@ -356,6 +357,17 @@ class Messages extends Page
                 ->value('id');
 
             abort_unless($replyToMessageId, 404);
+        }
+
+        $retryAfterSeconds = app(MessageRateLimiter::class)->consume((int) auth()->id());
+
+        if ($retryAfterSeconds !== null) {
+            $this->addError(
+                'newMessage',
+                "Too many messages sent. Try again in {$retryAfterSeconds} seconds."
+            );
+
+            return;
         }
 
         $message = Message::create([

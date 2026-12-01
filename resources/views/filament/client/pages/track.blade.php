@@ -57,6 +57,7 @@
 
         {{-- Result --}}
         @if ($hasSearched && $document)
+            @php($clientStatus = app(\App\Services\ClientDocumentStatus::class)->forClient($document))
 
             <div class="w-full max-w-6xl mt-6">
 
@@ -73,10 +74,6 @@
 
                                 <th class="px-6 py-3 text-left text-sm font-bold uppercase tracking-wide text-white">
                                     Document Type
-                                </th>
-
-                                <th class="px-6 py-3 text-left text-sm font-bold uppercase tracking-wide text-white">
-                                    Particulars
                                 </th>
 
                                 <th class="px-6 py-3 text-left text-sm font-bold uppercase tracking-wide text-white">
@@ -107,13 +104,6 @@
                                     </span>
                                 </td>
 
-                                {{-- PARTICULARS --}}
-                                <td class="px-6 py-5">
-                                    <span class="text-base font-semibold text-gray-900 dark:text-gray-100">
-                                        {{ $document->particulars }}
-                                    </span>
-                                </td>
-
                                 {{-- DATE SUBMITTED --}}
                                 <td class="px-6 py-5">
                                     <span class="text-base font-semibold text-gray-900 dark:text-gray-100">
@@ -123,46 +113,12 @@
 
                                 {{-- STATUS --}}
                                 <td class="px-6 py-5 text-center">
-                                    @php
-                                        $statusClasses = match ($document->status) {
-                                            'pending' =>
-                                                'border-[#d97706] bg-amber-100 text-[#d97706] dark:border-[#fbbf24] dark:bg-amber-950 dark:text-[#fbbf24]',
-
-                                            'in_progress' => 'border-blue-400 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
-                                            'completed' => 'border-green-500 bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
-                                            'rejected' => 'border-red-400 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
-                                            'outgoing' => 'border-purple-400 bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300',
-                                            'returned' => 'border-orange-400 bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
-                                            'archived' => 'border-gray-400 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-                                            default => 'border-gray-300 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-                                        };
-
-                                        $statusLabel = match ($document->status) {
-                                            'in_progress' => 'In Progress',
-                                            'completed' => 'Completed',
-                                            'pending' => 'Pending',
-                                            'rejected' => 'Rejected',
-                                            'outgoing' => 'Outgoing',
-                                            'returned' => 'Returned',
-                                            'archived' => 'Archived',
-                                            default => ucfirst(
-                                                str_replace('_', ' ', $document->status)
-                                            ),
-                                        };
-                                    @endphp
-
                                     <span class="inline-flex min-w-[120px] items-center justify-center
-                                            rounded-full border px-5 py-1
-                                            text-sm font-bold {{ $statusClasses }}"
+                                            rounded-full border px-5 py-1 text-sm font-bold"
+                                        style="border-color: {{ $clientStatus['color'] }}; color: {{ $clientStatus['color'] }};"
                                     >
-                                        {{ $statusLabel }}
+                                        {{ $clientStatus['label'] }}
                                     </span>
-
-                                    @if (filled($document->action_type_label) && in_array($document->status, ['in_progress', 'outgoing'], true))
-                                        <span class="mt-2 block text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                            Action Taken: {{ $document->action_type_label }}
-                                        </span>
-                                    @endif
 
                                 </td>
 
@@ -180,7 +136,7 @@
                             Status updates
                         </h3>
                         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                            Follow the latest updates from the Legal Affairs Office.
+                            Only general client-facing status updates are shown here.
                         </p>
                     </div>
 

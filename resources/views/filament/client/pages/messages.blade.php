@@ -128,13 +128,13 @@
         font-weight: 700 !important;
     }
 
-    .msg-item.unread .m-name > .unread-particulars,
+    .msg-item.unread .m-name > .unread-title,
     .msg-item.unread .m-preview-text {
         color: #111827;
         font-weight: 700 !important;
     }
 
-    .msg-item:not(.unread) .m-name > .read-particulars {
+    .msg-item:not(.unread) .m-name > .read-title {
         color: #4b5563;
         font-weight: 600 !important;
     }
@@ -1675,12 +1675,12 @@
 
     .dark .msg-item.unread .m-name,
     .dark .msg-item.unread .m-preview,
-    .dark .msg-item.unread .m-name > .unread-particulars,
+    .dark .msg-item.unread .m-name > .unread-title,
     .dark .msg-item.unread .m-preview-text {
         color: #f9fafb;
     }
 
-    .dark .msg-item:not(.unread) .m-name > .read-particulars {
+    .dark .msg-item:not(.unread) .m-name > .read-title {
         color: #d1d5db;
     }
 
@@ -2035,7 +2035,9 @@
                             ) ?: 'Revision uploaded')
                             : null;
 
-                        $displayName = $conversation->document?->particulars
+                        $displayName = $conversation->document?->description
+                            ?: $conversation->document?->lao_number
+                            ?: $conversation->document?->document_type
                             ?: $conversation->documentRequest?->purpose_details
                             ?: $conversation->documentRequest?->purpose
                             ?: 'General Conversation';
@@ -2092,7 +2094,7 @@
 
                             <div class="m-name">
 
-                                <span class="{{ $conversation->unread_messages_count > 0 ? 'unread-particulars' : 'read-particulars' }}">
+                                <span class="{{ $conversation->unread_messages_count > 0 ? 'unread-title' : 'read-title' }}">
                                     {{ $displayName }}
                                 </span>
 
@@ -2183,7 +2185,9 @@
                 $activeConversation = $activeConversationRecord
                     ?? $conversations->firstWhere('id', $selectedConversation);
 
-                $threadName = $activeConversation?->document?->particulars
+                $threadName = $activeConversation?->document?->description
+                    ?: $activeConversation?->document?->lao_number
+                    ?: $activeConversation?->document?->document_type
                     ?: $activeConversation?->documentRequest?->purpose_details
                     ?: $activeConversation?->documentRequest?->purpose
                     ?: 'Untitled Document';

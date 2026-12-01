@@ -112,7 +112,7 @@ class ClientDocumentRequestLookupService
             'pending' => 'pending document requests',
             'for_release' => 'requests for release',
             'ready_for_pickup' => 'requests ready for pickup',
-            'completed' => 'completed document requests',
+            'completed' => 'document requests marked for release',
             'rejected' => 'rejected document requests',
             default => 'document requests',
         };
@@ -350,17 +350,17 @@ class ClientDocumentRequestLookupService
         $label = $this->requestLabel($request, $language);
         if ($request->copy_type !== 'soft_copy') {
             return $language === 'filipino'
-                ? "{$label} ay hindi Soft copy request. Ang download availability ay para lamang sa completed soft copies."
-                : "{$label} is not a Soft copy request. Download availability applies only to completed soft copies.";
+                ? "{$label} ay hindi Soft copy request. Ang download availability ay para lamang sa soft copies na For Release."
+                : "{$label} is not a Soft copy request. Download availability applies only to soft copies marked For Release.";
         }
 
         if ($request->status !== 'completed') {
             return $language === 'filipino'
-                ? "{$label} ay {$this->statusLabel((string) $request->status)}. Hindi pa available ang soft-copy download hangga’t hindi completed ang request."
-                : "{$label} is {$this->statusLabel((string) $request->status)}. A soft-copy download is not available until the request is completed.";
+                ? "{$label} ay {$this->statusLabel((string) $request->status)}. Hindi pa available ang soft-copy download hangga’t hindi For Release ang request."
+                : "{$label} is {$this->statusLabel((string) $request->status)}. A soft-copy download is not available until the request is marked For Release.";
         }
 
-        return ($language === 'filipino' ? "{$label} ay Completed. " : "{$label} is Completed. ")
+        return ($language === 'filipino' ? "{$label} ay For Release. " : "{$label} is For Release. ")
             . $this->downloadSentence($user, $request, $language);
     }
 
@@ -436,7 +436,7 @@ class ClientDocumentRequestLookupService
             'pending' => 'Pending',
             'for_release' => 'For Release',
             'ready_for_pickup' => 'Ready for Pickup',
-            'completed' => 'Completed',
+            'completed' => 'For Release',
             'rejected' => 'Rejected',
             default => 'Unavailable',
         };

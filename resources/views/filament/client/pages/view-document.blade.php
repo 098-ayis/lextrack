@@ -4,7 +4,6 @@
         $latestFilePath = $latestVersion?->file_path;
         $previewFilePath = $documentRecord->transmittalAttachments->first()?->file_path
             ?: $latestFilePath;
-        $documentSubject = $documentRecord->particulars ?: $documentRecord->description;
         $displayedFileName = filled($previewFilePath)
             ? basename((string) $previewFilePath)
             : 'Preview unavailable';
@@ -54,7 +53,8 @@
             : (blank($statusValue)
                 ? '—'
                 : match (strtolower((string) $statusValue)) {
-                    'archived' => 'Completed',
+                    'archived' => 'For Release',
+                    'completed' => 'For Release',
                     'outgoing' => 'In Progress',
                     'accepted' => 'Accepted',
                     default => ucwords(str_replace('_', ' ', (string) $statusValue)),
@@ -215,7 +215,7 @@
                                     <div class="client-document-detail-row"><dt>Status</dt><dd><span class="client-document-table-status" style="--badge-color: {{ $statusBadgeColor }}; color: {{ $statusBadgeColor }};">{{ $statusLabel }}</span></dd></div>
                                     <div class="client-document-detail-row"><dt>Document Type</dt><dd>{{ $documentRecord->document_type_label ?: '—' }}</dd></div>
                                     <div class="client-document-detail-row"><dt>Office / Unit</dt><dd>{{ $documentRecord->office_unit_label ?: '—' }}</dd></div>
-                                    <div class="client-document-detail-row"><dt>Particulars</dt><dd>{{ $documentSubject ?: '—' }}</dd></div>
+                                    <div class="client-document-detail-row"><dt>Document Description</dt><dd>{{ $documentRecord->description ?: '—' }}</dd></div>
                                     @if ($documentRecord->deadline)
                                         <div class="client-document-detail-row"><dt>Deadline</dt><dd>{{ $documentRecord->deadline->format('F d, Y') }}</dd></div>
                                     @endif
