@@ -334,8 +334,9 @@
         $filterOptions = collect($collectOffices($sourceNodes))->unique()->sort()->values();
 
         $documentsNode = $selectedOfficeNode !== [] ? $selectedOfficeNode : $currentNode;
-        $currentDocuments = collect($documentsNode['documents'] ?? [])
-            ->filter($documentMatchesSearch);
+        $currentDocuments = $isTypeOfficePicker && $selectedOfficeNode === []
+            ? $nodeSortValue($currentNode)['documents']
+            : collect($documentsNode['documents'] ?? [])->filter($documentMatchesSearch);
 
         $currentDocuments = match ($sortBy) {
             'date' => $currentDocuments->sortByDesc(
@@ -646,7 +647,7 @@
                     @endif
                 @endif
 
-                <div class="{{ $isRoot || ($isTypeOfficePicker && $selectedOfficeNode === []) ? 'hidden' : ($viewMode === 'tiles' ? 'mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900') }}">
+                <div class="{{ $isRoot ? 'hidden' : ($viewMode === 'tiles' ? 'mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900') }}">
                     @if($currentDocuments->isEmpty())
                         <div class="{{ $viewMode === 'tiles' ? 'col-span-full rounded-xl border border-gray-200 bg-white' : '' }} px-6 py-10 text-center dark:border-gray-700 dark:bg-gray-900">
                             <x-heroicon-o-document class="mx-auto h-9 w-9 text-gray-300 dark:text-gray-600" />
