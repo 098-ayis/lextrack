@@ -25,25 +25,6 @@ use App\Services\AuditLogService;
 use RyanChandler\LaravelCloudflareTurnstile\Rules\Turnstile;
 use App\Http\Middleware\EnsureLegalStaff;
 
-use App\Services\LexTrackKnowledgeBaseService;
-
-
-Route::get('/debug-chatbot-kb', function (LexTrackKnowledgeBaseService $kb) {
-    $localPath = config('chatbot.knowledge_base_local_path');
-    $renderSecretPath = config('chatbot.knowledge_base_render_secret_path');
-
-    $content = $kb->approvedContent();
-
-    return response()->json([
-        'local_exists' => file_exists($localPath),
-        'local_readable' => is_readable($localPath),
-        'render_secret_exists' => file_exists($renderSecretPath),
-        'approved_content_loaded' => $content !== null,
-        'content_length' => $content !== null ? strlen($content) : 0,
-    ]);
-})->middleware('auth');
-
-
 // The legacy Ollama test page is intentionally local-only. It is unrelated
 // to the production Laravel AI/OpenAI chatbot and must not be public on
 // Render.
