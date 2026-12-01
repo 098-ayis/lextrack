@@ -91,7 +91,7 @@ class DocumentQrCodeTest extends TestCase
             'qr_token' => DocumentQrToken::encode($document),
             'cf-turnstile-response' => Turnstile::dummy(),
         ])->assertOk()
-            ->assertJsonPath('document.tracking_number', 'LAO-26-001')
+            ->assertJsonMissingPath('document.tracking_number')
             ->assertJsonPath('document.status', 'in_progress')
             ->assertJsonPath('document.status_label', 'In Progress')
             ->assertJsonMissingPath('document.particulars')

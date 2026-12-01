@@ -114,6 +114,8 @@ class ClientDocumentParticularsPrivacyTest extends TestCase
         $this->assertStringNotContainsString('PRIVATE ROUTING OFFICE', $html);
         $this->assertStringNotContainsString('PRIVATE RETURN OFFICE', $html);
         $this->assertStringNotContainsString('PRIVATE INTERNAL REASON', $html);
+        $this->assertStringNotContainsString('LAO-26-001', $html);
+        $this->assertStringNotContainsString('LAO Number', $html);
         $this->assertStringNotContainsString('Office / Unit', $html);
         $this->assertStringNotContainsString('Action Taken', $html);
         $this->assertStringContainsString('In Progress', $html);

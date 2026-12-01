@@ -137,7 +137,7 @@
                                 </svg>
 
                                 <p v-if="qrVerified" class="mt-4 text-sm font-semibold text-green-700">
-                                    QR code verified. Tracking number selected.
+                                    QR code verified. Document selected.
                                 </p>
 
                                 <p v-else class="mt-4 text-sm font-semibold text-red-700">
@@ -233,9 +233,7 @@
                     </div>
 
                     <div v-else class="flex h-full w-full flex-col gap-4 bg-[#f4f5f7] p-6 md:p-8 lg:p-10">
-                        <p class="truncate text-sm font-medium text-gray-500">
-                            Tracking No. {{ document.tracking_number }}
-                        </p>
+                        <span class="hidden h-5 lg:block" aria-hidden="true"></span>
 
                         <section
                             class="public-status-card overflow-hidden rounded-2xl border shadow-sm"

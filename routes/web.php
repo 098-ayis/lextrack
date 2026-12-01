@@ -862,7 +862,6 @@ Route::post('/api/track/qr', function (Request $request) {
         ->json([
             'found' => true,
             'document' => [
-                'tracking_number' => $document->lao_number,
                 'status' => $clientStatus['status'],
                 'status_label' => $clientStatus['label'],
             ],

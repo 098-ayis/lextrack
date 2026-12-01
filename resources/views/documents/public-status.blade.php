@@ -121,13 +121,6 @@
                 </span>
             </div>
 
-            <dl>
-                <div class="row">
-                    <dt>LAO Number</dt>
-                    <dd>{{ $document->lao_number ?: 'Not assigned' }}</dd>
-                </div>
-            </dl>
-
             <p class="notice">
                 Sign in to your account or contact the Legal Affairs Office if you need assistance.
             </p>
