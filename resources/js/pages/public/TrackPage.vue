@@ -43,7 +43,7 @@
         <div
             class="mb-6 w-full max-w-6xl overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-[0_10px_40px_rgba(0,0,0,0.08)]"
         >
-            <div v-if="!document" class="bg-[#121722] px-6 py-5 md:px-8 md:py-6">
+            <div class="bg-[#121722] px-6 py-5 md:px-8 md:py-6">
                 <h2 class="text-lg font-bold text-[#828cff] md:text-xl">
                     Track your Document
                 </h2>
@@ -53,8 +53,8 @@
                 </p>
             </div>
 
-            <div :class="document ? 'block' : 'grid gap-0 lg:grid-cols-[45%_55%] lg:divide-x lg:divide-gray-200'">
-                <div v-if="!document" class="p-6 md:p-8 lg:p-10">
+            <div class="grid gap-0 lg:grid-cols-[45%_55%] lg:divide-x lg:divide-gray-200">
+                <div class="p-6 md:p-8 lg:p-10">
                 <section class="mt-0">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-semibold text-[#174f78]">Scan QR</h3>
@@ -232,36 +232,17 @@
                         </p>
                     </div>
 
-                    <div v-else class="flex w-full flex-col gap-5 bg-[#f4f5f7] p-4 sm:p-6">
-                        <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="min-w-0">
-                                <h2 class="text-2xl font-bold tracking-tight text-gray-950 sm:text-3xl">
-                                    Track Your Document
-                                </h2>
-                                <p class="mt-1 truncate text-sm text-gray-500">
-                                    Tracking No. {{ document.tracking_number }}
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                class="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-600 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
-                                @click="clearQrTracking"
-                            >
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5" />
-                                    <path stroke-linecap="round" d="M5.7 15a7 7 0 0 0 11.7 2.4L20 15M4 9l2.6-2.4A7 7 0 0 1 18.3 9" />
-                                </svg>
-                                Track another
-                            </button>
-                        </header>
+                    <div v-else class="flex h-full w-full flex-col gap-4 bg-[#f4f5f7] p-6 md:p-8 lg:p-10">
+                        <p class="truncate text-sm font-medium text-gray-500">
+                            Tracking No. {{ document.tracking_number }}
+                        </p>
 
                         <section
                             class="public-status-card overflow-hidden rounded-2xl border shadow-sm"
                             :style="{ '--status-color': currentStatus.color }"
                         >
                             <div class="px-5 py-7 sm:px-6 sm:py-8">
-                                <p class="public-status-card-label text-xs font-semibold uppercase tracking-wide">General status</p>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">General status</p>
                                 <h3 class="public-status-card-title mt-2 text-xl font-bold">{{ currentStatus.label }}</h3>
                                 <p class="mt-2 text-sm leading-6 text-gray-700">{{ currentStatus.description }}</p>
                             </div>
@@ -862,11 +843,10 @@ onBeforeUnmount(stopScanner)
 
 <style scoped>
 .public-status-card {
-    border-color: color-mix(in srgb, var(--status-color) 34%, transparent);
-    background-color: color-mix(in srgb, var(--status-color) 12%, white);
+    border-color: var(--status-color);
+    background-color: #ffffff;
 }
 
-.public-status-card-label,
 .public-status-card-title {
     color: var(--status-color);
 }
